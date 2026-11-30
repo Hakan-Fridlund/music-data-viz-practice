@@ -8,6 +8,8 @@ A practice project for building clear, readable charts from data-heavy music dat
 
 Practice making charts that stay readable when there is a lot of data on them: many categories, many lines, many colors. The music data is the material, and the charts are the point.
 
+The purpose is to test and practice my own [visualization policy](visualization_policy.md), which covers color palettes, accessibility and general design principles for figures.
+
 ## Data sources
 
 - [Last.fm API](https://www.last.fm/api) (free API key required)
@@ -21,7 +23,8 @@ Practice making charts that stay readable when there is a lot of data on them: m
 
 ## Design choices
 
-- **Palettes:** custom Okabe-Ito palette for 6 categories or fewer, custom Glasbey palette for up to 20
+- **Palettes:** custom Okabe-Ito palette (about 6 categories or fewer) and custom Glasbey 20 palette (up to 20 categories). Which one fits depends on the chart type, see the [visualization policy](visualization_policy.md)
+- **More than 8 series:** color alone is not enough, so line styles, markers or direct labels are added, as the policy requires
 - **N is chosen at plot time:** fetch the data once, then pick how many of the top entries to plot
 
 ## Tech stack
