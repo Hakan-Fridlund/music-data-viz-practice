@@ -3,13 +3,18 @@ Module for palette and visualization settings,
 loading api and plotting functions.
 """
 
+from calendar import month
 import os
 import pandas as pd
 import requests
 import seaborn as sns
 import numpy as np
+import geopandas as gpd
 import matplotlib.pyplot as plt
-from matplotlib.ticker import FuncFormatter, LogLocator, NullLocator
+from matplotlib.ticker import FuncFormatter, LogLocator, NullLocator, MaxNLocator
+from matplotlib.transforms import offset_copy
+from matplotlib.colors import LogNorm, Normalize
+
 
 BASE_URL = "https://api.listenbrainz.org/1/stats/sitewide"
 
@@ -114,16 +119,44 @@ def _get(endpoint, params=None):
 def fetch_data(stat_range="month"):
     """Fetch sitewide ListenBrainz stats.
 
-    Returns three DataFrames: listens per artist per day, top artists, artist map.
+    Returns four DataFrames: listens per artist per day, top artists,
+    artist map and top tracks.
     """
     evolution = _get("artist-evolution-activity", {"range": stat_range})
-    artists = _get("artists", {"range": stat_range, "count": 20})
+    artists = _get("artists", {"range": stat_range, "count": 1000})
     artist_map = _get("artist-map", {"range": stat_range})
 
     daily = pd.DataFrame(evolution["artist_evolution_activity"])
     daily.attrs["from_ts"] = evolution["from_ts"]
+
+    # Select the most common artist name for each MBID
+    name_counts = (
+        daily.groupby(["artist_mbid", "artist_name"])
+        .size()
+        .reset_index(name="count")
+    )
+
+    names = (
+        name_counts.sort_values("count", ascending=False)
+        .drop_duplicates("artist_mbid")
+        .set_index("artist_mbid")["artist_name"]
+    )
+
+    # Aggregate listens per artist and day
+    daily = daily.groupby(
+        ["artist_mbid", "time_unit"], as_index=False
+    ).agg(listen_count=("listen_count", "sum"))
+
+    daily["artist_name"] = daily["artist_mbid"].map(names)
+
     top_artists = pd.DataFrame(artists["artists"])
+    top_artists = (top_artists.groupby("artist_mbid", as_index=False)
+        .agg(artist_name=("artist_name", "first"),
+            listen_count=("listen_count", "sum")))
+
+    top_artists.attrs["from_ts"] = evolution["from_ts"]
     artist_map = pd.DataFrame(artist_map["artist_map"])
+
     recordings = _get("recordings", {"range": stat_range, "count": 20})
     top_tracks = pd.DataFrame(recordings["recordings"])
 
@@ -167,34 +200,39 @@ def plot_line(daily, n=10, palette=None, log=False, cumulative=False, height=9):
 
     df = daily.copy()
     df["time_unit"] = df["time_unit"].astype(int)
-    df = df.sort_values(["artist_name", "time_unit"])
+    df = df.sort_values(["artist_mbid", "time_unit"])
 
-    totals = df.groupby("artist_name")["listen_count"].sum()
+    totals = df.groupby("artist_mbid")["listen_count"].sum()
     top = totals.nlargest(n).index.tolist()
-    df = df[df["artist_name"].isin(top)].copy()
+    df = df[df["artist_mbid"].isin(top)].copy()
 
     if cumulative:
-        df["listen_count"] = df.groupby("artist_name")["listen_count"].cumsum()
+        df["listen_count"] = df.groupby("artist_mbid")["listen_count"].cumsum()
 
     if palette is None:
-        palette = "okabe_ito" if n <= 6 else "glasbey_20"
+        palette = "okabe_ito" if len(top) <= 6 else "glasbey_20"
     colors = PALETTES[palette] if isinstance(palette, str) else palette
-    if n > len(colors):
-        raise ValueError(f"Palette has {len(colors)} colors, but n={n}")
-    colors = colors[:n]
+    if len(top) > len(colors):
+        raise ValueError(f"Palette has {len(colors)} colors, but n={len(top)}")
+    colors = colors[:len(top)]
 
     fig, ax = plt.subplots(figsize=(11, height))
-    sns.lineplot(data=df, x="time_unit", y="listen_count",
-         hue="artist_name", hue_order=top, palette=colors,
-            style="artist_name", style_order=top,
-            markers=[MARKERS[i % len(MARKERS)] for i in range(n)], dashes=False,
-            markersize=4, errorbar=None, legend=False, ax=ax,)
+
+    sns.lineplot(
+        data=df, x="time_unit", y="listen_count",
+        hue="artist_mbid", hue_order=top, palette=colors,
+        style="artist_mbid", style_order=top,
+        markers=[MARKERS[i % len(MARKERS)] for i in range(len(top))],
+        dashes=False, markersize=4, errorbar=None, legend=False, ax=ax,
+    )
 
     x_last = df["time_unit"].max()
     ax.set_xlim(df["time_unit"].min(), x_last)
     ax.set_xlabel("Day of month")
+
     kind = "cumulative" if cumulative else "daily"
-    ax.set_title(f"Top {n} artists, {kind} listens in {month}")
+    ax.set_title(f"Top {len(top)} artists, {kind} listens in {month}")
+
     ylabel = "Cumulative listens" if cumulative else "Listens"
 
     if log:
@@ -202,37 +240,185 @@ def plot_line(daily, n=10, palette=None, log=False, cumulative=False, height=9):
         ax.yaxis.set_major_locator(LogLocator(base=10, subs=(1, 2, 5), numticks=30))
         ax.yaxis.set_minor_locator(NullLocator())
         ylabel += " (logarithmic scale)"
+
     ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:,.0f}"))
     ax.set_ylabel(ylabel)
-
 
     # Direct labels: artist name and total listens for the month, at the line ends
     fig.subplots_adjust(right=0.74)
     fig.canvas.draw()
-    last = df[df["time_unit"] == x_last].set_index("artist_name")["listen_count"]
-    y_pix = ax.transData.transform([(x_last, last[a]) for a in top])[:, 1]
+
+    last = df[df["time_unit"] == x_last].set_index("artist_mbid")["listen_count"]
+    names = df.drop_duplicates("artist_mbid").set_index("artist_mbid")["artist_name"]
+
+    y_pix = ax.transData.transform([(x_last, last[mbid]) for mbid in top])[:, 1]
     box = ax.get_window_extent()
+
     fs = plt.rcParams["legend.fontsize"]
     gap = fs * 1.5 * fig.dpi / 72
+
     new_pix = _spread(y_pix, gap, box.y0 + gap / 2, box.y1 - gap / 2)
 
-    for artist, color, old, new in zip(top, colors, y_pix, new_pix):
+    for mbid, color, old, new in zip(top, colors, y_pix, new_pix):
         dy = (new - old) * 72 / fig.dpi
-        # colored square with a thin gray leader line to the line end
-        ax.annotate("\u25a0", xy=(x_last, last[artist]),
+
+        # Colored square with a thin gray leader line to the line end
+        ax.annotate(
+            "\u25a0", xy=(x_last, last[mbid]),
             xytext=(12, dy), textcoords="offset points",
             va="center", ha="center", fontsize=fs, color=color,
             annotation_clip=False,
             arrowprops=dict(arrowstyle="-", color="#999999", lw=0.6,
-                            shrinkA=4, shrinkB=0),)
-        
-        ax.annotate(f"{artist}  {totals[artist]:,.0f}", xy=(x_last, last[artist]),
+                            shrinkA=4, shrinkB=0),
+        )
+
+        ax.annotate(
+            f"{names[mbid]}  {totals[mbid]:,.0f}", xy=(x_last, last[mbid]),
             xytext=(20, dy), textcoords="offset points",
             va="center", ha="left", fontsize=fs, color="#222222",
-            annotation_clip=False,)
-        
-    ax.annotate("Total for month", xy=(x_last, 1.0), xycoords=("data", "axes fraction"),
+            annotation_clip=False,
+        )
+
+    ax.annotate(
+        "Total for month", xy=(x_last, 1.0), xycoords=("data", "axes fraction"),
         xytext=(20, 8), textcoords="offset points",
         ha="left", va="bottom", fontsize=fs, fontweight="bold", color="#222222",
-        annotation_clip=False,)
+        annotation_clip=False,
+    )
+
+    plt.show()
+
+
+def plot_barh(top_artists, n=10, palette=None, height=7):
+    """Horizontal bar chart of the top n artists by listen count."""
+
+    
+    df = top_artists.nlargest(n, "listen_count").sort_values("listen_count")
+    month = pd.to_datetime(top_artists.attrs["from_ts"], unit="s").strftime("%B %Y")
+
+    if palette is None:
+        palette = "okabe_ito" if len(df) <= 6 else "glasbey_20"
+    colors = PALETTES[palette] if isinstance(palette, str) else palette
+    if len(df) > len(colors):
+        raise ValueError(f"Palette has {len(colors)} colors, but n={len(df)}")
+
+    fig, ax = plt.subplots(figsize=(11, height))
+
+    y = np.arange(len(df))
+
+    bars = ax.barh(y,
+        df["listen_count"],
+        color=colors[:len(df)][::-1],)
+
+    ax.set_yticks(y, labels=df["artist_name"])
+
+    ax.bar_label(
+        bars,
+        labels=[f"{v:,.0f}" for v in df["listen_count"]],
+        padding=5,
+        fontsize=10,
+    )
+
+    ax.set_title(f"Top {len(df)} artists by listens in {month}")
+    ax.set_xlabel("Number of listens")
+    ax.set_ylabel("Artist")
+
+    ax.grid(axis="x")
+    ax.grid(axis="y", visible=False)
+
+    plt.show()
+
+
+def _fetch_world():
+    """Fetch world country geometries from Natural Earth."""
+    url = ("https://naturalearth.s3.amazonaws.com/"
+        "110m_cultural/ne_110m_admin_0_countries.zip")
+    return gpd.read_file(url)
+
+
+def plot_world_map(artist_map, top_n=10, cmap="YlOrBr", log_scale=True):
+    """Plot artist listen counts by country on a world map."""
+
+    world = _fetch_world()
+    world = world[world["ADMIN"] != "Antarctica"]
+
+    world = world.merge(
+        artist_map,
+        left_on="ADM0_A3",
+        right_on="country",
+        how="left"
+    )
+
+    top_countries = artist_map.nlargest(top_n, "listen_count")
+
+    fig = plt.figure(figsize=(18, 7))
+    gs = fig.add_gridspec(
+        2, 2,
+        height_ratios=[0.12, 1],
+        width_ratios=[6, 1.3],
+        hspace=0.02,
+        wspace=0.15
+    )
+
+    ax_title_map = fig.add_subplot(gs[0, 0])
+    ax_title_top = fig.add_subplot(gs[0, 1])
+    ax_map = fig.add_subplot(gs[1, 0])
+    ax_top = fig.add_subplot(gs[1, 1])
+
+    ax_title_map.set_title("Artist listens by country", pad=10)
+    ax_title_top.set_title(f"Top {top_n} countries", pad=10)
+
+    ax_title_map.axis("off")
+    ax_title_top.axis("off")
+    ax_top.axis("off")
+
+    if log_scale:
+        norm = LogNorm(
+            vmin=artist_map["listen_count"].min(),
+            vmax=artist_map["listen_count"].max()
+        )
+    else:
+        norm = Normalize(
+            vmin=artist_map["listen_count"].min(),
+            vmax=artist_map["listen_count"].max()
+        )
+
+    world.plot(
+        column="listen_count",
+        cmap=cmap,
+        norm=norm,
+        ax=ax_map,
+        missing_kwds={"color": "#B0B0B0"}
+    )
+
+    sm = plt.cm.ScalarMappable(norm=norm, cmap=cmap)
+    sm.set_array([])
+
+    cbar = fig.colorbar(
+        sm,
+        ax=ax_map,
+        fraction=0.035,
+        pad=0.025,
+        shrink=1.0
+    )
+
+    scale_label = "logarithmic scale" if log_scale else "linear scale"
+    cbar.set_label(f"Number of listens ({scale_label})")
+
+    ax_map.set_axis_off()
+
+    labels = [
+        f"{row.country}: {row.listen_count:,.0f}"
+        for row in top_countries.itertuples()
+    ]
+
+    ax_top.text(
+        0.5, 0.98,
+        "\n".join(labels),
+        ha="center",
+        va="top",
+        fontsize=10,
+        linespacing=1.8
+    )
+
     plt.show()
