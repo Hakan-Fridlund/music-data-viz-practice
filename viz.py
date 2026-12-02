@@ -3,20 +3,19 @@ Module for palette and visualization settings,
 loading api and plotting functions.
 """
 
-from cmath import log
 import os
-import time
 import pandas as pd
 import requests
 import seaborn as sns
+import numpy as np
 import matplotlib.pyplot as plt
-from matplotlib.ticker import FuncFormatter
+from matplotlib.ticker import FuncFormatter, LogLocator, NullLocator
 
 BASE_URL = "https://api.listenbrainz.org/1/stats/sitewide"
 
 
 
-# custom okabe_ito optimized for tritanopi, best overall for color blindness, greyscale and white background
+# custom okabe_ito optimized for tritanopi, best overall
 okabe_ito = ['#009E73','#E69F00','#0072B2','#CC79A7'
                        ,'#56B4E9','#D55E00','#F0E442','#000000']
 
@@ -132,53 +131,108 @@ def fetch_data(stat_range="month"):
 
 
 
-def plot_line(daily, n=10, palette=None, log=False):
-    """Line chart: listens per day for the top n artists of the month."""
+def _spread(y, gap, lo, hi):
+    """ helper function to move label positions (pixels) as little as possible so that neighbours
+    are at least `gap` apart, and keep them between lo and hi."""
+    y = np.asarray(y, dtype=float)
+    order = np.argsort(y)
+    steps = np.arange(len(y)) * gap
+    z = y[order] - steps
+    vals, wts = [], []
+    for v in z:
+        vals.append(v)
+        wts.append(1)
+        while len(vals) > 1 and vals[-2] > vals[-1]:
+            v2, w2 = vals.pop(), wts.pop()
+            v1, w1 = vals.pop(), wts.pop()
+            vals.append((v1 * w1 + v2 * w2) / (w1 + w2))
+            wts.append(w1 + w2)
+    z_iso = np.repeat(vals, wts)
+    upper = hi - steps[-1]
+    if upper >= lo:  # labels fit between lo and hi: clipping keeps the optimum
+        z_iso = np.clip(z_iso, lo, upper)
+    pos = z_iso + steps
+    out = np.empty_like(pos)
+    out[order] = pos
+    return out
+
+
+def plot_line(daily, n=10, palette=None, log=False, cumulative=False, height=9):
+    """Line chart of the top n artists, with direct labels at the line ends.
+
+    log:        logarithmic y-axis
+    cumulative: running total over the month instead of daily listens
+    """
     month = pd.to_datetime(daily.attrs["from_ts"], unit="s").strftime("%B %Y")
 
     df = daily.copy()
     df["time_unit"] = df["time_unit"].astype(int)
+    df = df.sort_values(["artist_name", "time_unit"])
 
-    top = (df.groupby("artist_name")["listen_count"].sum().nlargest(n).index.tolist())
-    df = df[df["artist_name"].isin(top)]
+    totals = df.groupby("artist_name")["listen_count"].sum()
+    top = totals.nlargest(n).index.tolist()
+    df = df[df["artist_name"].isin(top)].copy()
+
+    if cumulative:
+        df["listen_count"] = df.groupby("artist_name")["listen_count"].cumsum()
 
     if palette is None:
         palette = "okabe_ito" if n <= 6 else "glasbey_20"
-    colors = PALETTES[palette]
+    colors = PALETTES[palette] if isinstance(palette, str) else palette
     if n > len(colors):
-        raise ValueError(f"Palette '{palette}' has {len(colors)} colors, but n={n}")
+        raise ValueError(f"Palette has {len(colors)} colors, but n={n}")
+    colors = colors[:n]
 
-    # More than 8 series: color alone is not enough, add markers and line styles
-    style_kwargs = {}
-    if n > 8:
-        style_kwargs = dict(
-            style="artist_name",
-            style_order=top,
-            markers=[MARKERS[i % len(MARKERS)] for i in range(n)],
-            dashes=[DASHES[i % len(DASHES)] for i in range(n)],
-            markersize=6,
-        )
+    fig, ax = plt.subplots(figsize=(11, height))
+    sns.lineplot(data=df, x="time_unit", y="listen_count",
+         hue="artist_name", hue_order=top, palette=colors,
+            style="artist_name", style_order=top,
+            markers=[MARKERS[i % len(MARKERS)] for i in range(n)], dashes=False,
+            markersize=4, errorbar=None, legend=False, ax=ax,)
 
-    fig, ax = plt.subplots(figsize=(11, 9))
-    sns.lineplot(data=df,
-        x="time_unit",
-        y="listen_count",
-        hue="artist_name",
-        hue_order=top,
-        palette=colors[:n],
-        errorbar=None,
-        ax=ax,
-        **style_kwargs,)
-    
-    ax.set_xlabel("Day of the month")
-    ax.set_ylabel("Listens")
-    ax.set_title(f"Top {n} artists, daily listens in {month}")
-    sns.move_legend(ax, "upper left", bbox_to_anchor=(1.02, 1), title="Artist")
-    fig.tight_layout()
-    
+    x_last = df["time_unit"].max()
+    ax.set_xlim(df["time_unit"].min(), x_last)
+    ax.set_xlabel("Day of month")
+    kind = "cumulative" if cumulative else "daily"
+    ax.set_title(f"Top {n} artists, {kind} listens in {month}")
+    ylabel = "Cumulative listens" if cumulative else "Listens"
+
     if log:
         ax.set_yscale("log")
-        ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:,.0f}"))
-        ax.set_ylabel("Listens (logarithmic scale)")
+        ax.yaxis.set_major_locator(LogLocator(base=10, subs=(1, 2, 5), numticks=30))
+        ax.yaxis.set_minor_locator(NullLocator())
+        ylabel += " (logarithmic scale)"
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:,.0f}"))
+    ax.set_ylabel(ylabel)
 
+
+    # Direct labels: artist name and total listens for the month, at the line ends
+    fig.subplots_adjust(right=0.74)
+    fig.canvas.draw()
+    last = df[df["time_unit"] == x_last].set_index("artist_name")["listen_count"]
+    y_pix = ax.transData.transform([(x_last, last[a]) for a in top])[:, 1]
+    box = ax.get_window_extent()
+    fs = plt.rcParams["legend.fontsize"]
+    gap = fs * 1.5 * fig.dpi / 72
+    new_pix = _spread(y_pix, gap, box.y0 + gap / 2, box.y1 - gap / 2)
+
+    for artist, color, old, new in zip(top, colors, y_pix, new_pix):
+        dy = (new - old) * 72 / fig.dpi
+        # colored square with a thin gray leader line to the line end
+        ax.annotate("\u25a0", xy=(x_last, last[artist]),
+            xytext=(12, dy), textcoords="offset points",
+            va="center", ha="center", fontsize=fs, color=color,
+            annotation_clip=False,
+            arrowprops=dict(arrowstyle="-", color="#999999", lw=0.6,
+                            shrinkA=4, shrinkB=0),)
+        
+        ax.annotate(f"{artist}  {totals[artist]:,.0f}", xy=(x_last, last[artist]),
+            xytext=(20, dy), textcoords="offset points",
+            va="center", ha="left", fontsize=fs, color="#222222",
+            annotation_clip=False,)
+        
+    ax.annotate("Total for month", xy=(x_last, 1.0), xycoords=("data", "axes fraction"),
+        xytext=(20, 8), textcoords="offset points",
+        ha="left", va="bottom", fontsize=fs, fontweight="bold", color="#222222",
+        annotation_clip=False,)
     plt.show()
