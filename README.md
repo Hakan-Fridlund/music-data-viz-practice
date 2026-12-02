@@ -38,13 +38,15 @@ The purpose is to test and practice my own [visualization policy](visualization_
 
 ## Potential growth 🌱
 
-Possible future expansion of the project into an interactive web-based dashboard:
+Possible future expansion of the project into a web-based dashboard, combining static and interactive visualizations:
 
-- **Plotly:** Create interactive charts using pandas data to complement the static plots
+- **Plotly:** Create interactive charts using pandas data to complement the static Seaborn/Matplotlib plots.
 - **HTML export:** Export Plotly charts as standalone HTML files.
-- **Website:** Build a simple website to display the charts.
+- **Web interface:** Build a simple dashboard using Python-based frameworks such as Streamlit or Flask with HTML templates (Jinja2).
+- **Interactive controls:** Add widgets allowing users to customize parameters for the static plots, such as the number of categories (N), axis scale and display options, and display them alongside interactive Plotly charts on the same webpage and implement this for the already finished static plot functions. 
 - **Automated data fetching:** Schedule daily API data collection and processing using GitHub Actions or alternatives such as GitLab CI/CD.
-- **Automated deployment:** Publish the website using GitHub Pages or alternatives such as Cloudflare Pages, GitLab Pages or Netlify.
+- **Web hosting:** Host the dashboard using a Python-compatible hosting service, or use static hosting if the charts are pre-generated. Streamlit Community Cloud or Render. 
+- **Automated deployment:** Automate publishing through GitHub Actions, GitLab CI/CD or the hosting platform's own deployment integration.
 
 ## Roadmap 🗺️
 
