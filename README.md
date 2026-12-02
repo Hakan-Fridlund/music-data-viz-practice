@@ -47,7 +47,7 @@ Last.fm and Apple Music were also considered, but their API access was not suita
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/music-data-viz-practice.git
+git clone https://github.com/Hakan-Fridlund/music-data-viz-practice
 ```
 
 ### 2. Navigate to the project folder
