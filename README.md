@@ -2,24 +2,23 @@
 
 A practice project for building clear, readable charts from data-heavy music datasets, using open music APIs.
 
-> **Status:** planning stage. Nothing is implemented yet.
+> **Status:** Implemented API from ListenBrainz and lineplot.
 
 ## Goal
 
-Practice making charts that stay readable when there is a lot of data on them: many categories, many lines, many colors. The music data is the material, and the charts are the point.
+Practice making charts that stay readable when there is a lot of data on them: many categories, many lines, many colors and big differencies. The music data is the material, and the charts are the point.
 
 The purpose is to test and practice my own [visualization policy](visualization_policy.md), which covers color palettes, accessibility and general design principles for figures.
 
 ## Data sources
-
-- [Last.fm API](https://www.last.fm/api) (free API key required)
-- [ListenBrainz API](https://listenbrainz.readthedocs.io/) (planned for the world map)
+- [ListenBrainz API](https://listenbrainz.readthedocs.io/)
+(Last.fm and apple music was considered but could no longer be used with free accounts for API)   
 
 ## Planned charts
 
-- **Line chart:** top N artists (N selectable from 3 to 20), every day over the last month back from today
+- **Line chart:** top N artists (N selectable from 3 to 20), every day from the last month.
 - **Horizontal bar chart:** top genres or top artists
-- **World map:** number of listens on artists from each country (choropleth with geopandas). If that data turns out not to be available, fall back to the number of listens from users in each country
+- **World map:** number of listens on artists from each country (choropleth with geopandas). If that data turns out not to be available, fall back to the number of listens from users in each country.  If that data turns out not to be available, fall back to the number of artists from that country.
 
 ## Design choices
 
@@ -37,7 +36,8 @@ The purpose is to test and practice my own [visualization policy](visualization_
 
 ## Roadmap
 
-1. Get a Last.fm API key and fetch a first dataset
+1. Get a ~~Last.fm~~ API key and fetch a first dataset.
+   - revised to ListenBrainz. DONE
 2. Clean and aggregate the data with pandas
 3. Build the charts in a Jupyter notebook
 4. Tune the palettes and layout for readability
