@@ -34,6 +34,16 @@ The purpose is to test and practice my own [visualization policy](visualization_
 - geopandas (for the map)
 - Jupyter Notebook, so the charts render directly in the GitHub preview
 
+- ## Potential growth 🌱
+
+Possible future expansion of the project into an interactive web-based dashboard:
+
+- **Plotly:** Create interactive charts using pandas data to complement the static plots
+- **HTML export:** Export Plotly charts as standalone HTML files.
+- **Website:** Build a simple website to display the charts.
+- **Automated data fetching:** Schedule daily API data collection and processing using GitHub Actions or alternatives such as GitLab CI/CD.
+- **Automated deployment:** Publish the website using GitHub Pages or alternatives such as Cloudflare Pages, GitLab Pages or Netlify.
+
 ## Roadmap 🗺️
 
 1. ~~Get a Last.fmAPI key and fetch a first dataset.~~ 
