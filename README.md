@@ -25,6 +25,8 @@ The purpose is to test and practice my own [visualization policy](visualization_
 - **Palettes:** custom Okabe-Ito palette (about 6 categories or fewer) and custom Glasbey 20 palette (up to 20 categories). Which one fits depends on the chart type, see the [visualization policy](visualization_policy.md)
 - **More than 8 series:** color alone is not enough, so line styles, markers or direct labels are added, as the policy requires
 - **N is chosen at plot time:** fetch the data once, then pick how many of the top entries to plot
+- **Add choice for logaritmic scale** when needed.
+- **Always show in actual numbers** when possible for legends. 
 
 ## Tech stack 🧰
 
