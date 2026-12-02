@@ -34,7 +34,7 @@ The purpose is to test and practice my own [visualization policy](visualization_
 - geopandas (for the map)
 - Jupyter Notebook, so the charts render directly in the GitHub preview
 
-- ## Potential growth 🌱
+## Potential growth 🌱
 
 Possible future expansion of the project into an interactive web-based dashboard:
 
