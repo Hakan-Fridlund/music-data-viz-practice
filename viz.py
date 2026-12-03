@@ -183,7 +183,7 @@ def _spread(y, gap, lo, hi):
     return out
 
 
-def plot_line(daily, n=10, palette=None, log=False, cumulative=False, height=9):
+def plot_line(daily, n=10, palette=None, log=False, cumulative=False, height=9, save_path=None):
     """Line chart of the top n artists, with direct labels at the line ends.
 
     log:        logarithmic y-axis
@@ -284,10 +284,18 @@ def plot_line(daily, n=10, palette=None, log=False, cumulative=False, height=9):
         ha="left", va="bottom", fontsize=fs, fontweight="bold", color="#222222",
         annotation_clip=False,)
 
+    if save_path:
+        fig.savefig(save_path, dpi=300, bbox_inches="tight")
+
     plt.show()
 
 
-def plot_barh(top_artists, n=10, palette=None, height=7):
+
+
+
+
+
+def plot_barh(top_artists, n=10, palette=None, height=7, save_path=None):
     """Horizontal bar chart of the top n artists by listen count."""
 
     
@@ -317,6 +325,9 @@ def plot_barh(top_artists, n=10, palette=None, height=7):
     ax.grid(axis="x")
     ax.grid(axis="y", visible=False)
 
+    if save_path:
+        fig.savefig(save_path, dpi=300, bbox_inches="tight")
+
     plt.show()
 
 
@@ -327,7 +338,7 @@ def _fetch_world():
     return gpd.read_file(url)
 
 
-def plot_world_map(artist_map, top_n=10, cmap="YlOrBr", log_scale=True):
+def plot_world_map(artist_map, top_n=10, cmap="YlOrBr", log_scale=True, save_path=None):
     """Plot artist listen counts by country on a world map."""
 
     world = _fetch_world()
@@ -387,5 +398,8 @@ def plot_world_map(artist_map, top_n=10, cmap="YlOrBr", log_scale=True):
         va="top",
         fontsize=10,
         linespacing=1.8)
+
+    if save_path:
+        fig.savefig(save_path, dpi=300, bbox_inches="tight")
 
     plt.show()
