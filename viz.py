@@ -285,7 +285,7 @@ def plot_line(daily, n=10, palette=None, log=False, cumulative=False, height=9, 
         annotation_clip=False,)
 
     if save_path:
-        fig.savefig(save_path, dpi=300, bbox_inches="tight")
+        fig.savefig(save_path, dpi=120, bbox_inches="tight")
 
     plt.show()
 
@@ -326,7 +326,7 @@ def plot_barh(top_artists, n=10, palette=None, height=7, save_path=None):
     ax.grid(axis="y", visible=False)
 
     if save_path:
-        fig.savefig(save_path, dpi=300, bbox_inches="tight")
+        fig.savefig(save_path, dpi=120, bbox_inches="tight")
 
     plt.show()
 
@@ -400,6 +400,6 @@ def plot_world_map(artist_map, top_n=10, cmap="YlOrBr", log_scale=True, save_pat
         linespacing=1.8)
 
     if save_path:
-        fig.savefig(save_path, dpi=300, bbox_inches="tight")
+        fig.savefig(save_path, dpi=120, bbox_inches="tight")
 
     plt.show()

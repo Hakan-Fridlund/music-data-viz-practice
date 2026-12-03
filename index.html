@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A music data visualization project exploring ListenBrainz listening statistics using Python.">
+    <title>Music Data Visualization | Håkan Fridlund</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header class="site-header">
+        <div class="container">
+            <h1>Music Data Visualization<span>.</span></h1>
+
+            <p class="author">A project by Håkan Fridlund</p>
+
+            <p class="intro">
+                An exploration of music listening data through clear and accessible
+                visualizations. Using open music APIs and Python, this project focuses
+                on turning data-heavy music statistics into readable and meaningful charts.
+            </p>
+
+            <div class="project-links">
+                <a href="https://github.com/Hakan-Fridlund/music-data-viz-practice#readme"
+                   target="_blank" rel="noopener noreferrer">
+                    Project documentation ↗
+                </a>
+
+                <a href="https://github.com/Hakan-Fridlund/music-data-viz-practice"
+                   target="_blank" rel="noopener noreferrer">
+                    GitHub repository ↗
+                </a>
+
+                <a href="https://listenbrainz.org/"
+                   target="_blank" rel="noopener noreferrer">
+                    ListenBrainz ↗
+                </a>
+            </div>
+        </div>
+    </header>
+
+
+    <section class="notice container" aria-labelledby="notice-title">
+        <p class="notice-label" id="notice-title">Important data notice</p>
+
+        <p>
+            ListenBrainz has reported ongoing instability in its statistics
+            infrastructure. See their
+            <a href="https://yavchn.parkscomputing.com/story/hn/49365929"
+               target="_blank" rel="noopener noreferrer">service status update ↗</a>
+            for more information.
+        </p>
+
+        <details>
+            <summary>What this means for the charts</summary>
+
+            <p>
+                The selected API endpoints currently return inconsistent results.
+                Some artists, such as Olivia Rodrigo, The Beatles and The Weeknd,
+                appear in the artists endpoint but are entirely missing from daily.
+            </p>
+
+            <p>
+                Listen counts can also differ substantially between the endpoints,
+                even for artists present in both.
+            </p>
+
+            <p>
+                As a result, the plots may show different artists and listen counts
+                for what should represent the same period.
+            </p>
+
+            <p>
+                The endpoint also returned an incorrect number of days elapsed
+                in the current month at times.
+            </p>
+        </details>
+    </section>
+
+
+    <main class="container">
+
+        <section class="section-heading">
+            <p class="eyebrow">Listening statistics</p>
+            <h2>Exploring music through data</h2>
+
+            <p>
+                Music data is the material. The charts are the focus.
+                This project explores how to make complex datasets easier
+                to understand through clear and accessible visualizations.
+            </p>
+        </section>
+
+
+        <section class="chart-grid">
+
+            <article class="chart-card">
+                <div class="chart-text">
+                    <span class="chart-number">Line chart</span>
+                    <h3>Daily Listening Activity</h3>
+
+                    <p>
+                        Daily listens for the top 10 artists during the current month.
+                        A logarithmic scale helps reveal differences between artists
+                        with widely varying listen counts.
+                    </p>
+                </div>
+
+                <a class="chart-frame" href="charts/daily_listens.png"
+                   target="_blank" rel="noopener noreferrer">
+                    <img
+                        src="charts/daily_listens.png"
+                        alt="Line chart showing daily listens for the top 10 artists">
+                </a>
+                <p class="chart-hint">Click the chart to open it in full size.</p>
+            </article>
+
+
+            <article class="chart-card">
+                <div class="chart-text">
+                    <span class="chart-number">Bar chart</span>
+                    <h3>Most Listened-to Artists</h3>
+
+                    <p>
+                        A ranking of the 20 most listened-to artists,
+                        based on their total listen counts during the current month.
+                    </p>
+                </div>
+
+                <a class="chart-frame" href="charts/top_artists.png"
+                   target="_blank" rel="noopener noreferrer">
+                    <img
+                        src="charts/top_artists.png"
+                        alt="Horizontal bar chart ranking the 20 most listened-to artists">
+                </a>
+                <p class="chart-hint">Click the chart to open it in full size.</p>
+            </article>
+
+
+            <article class="chart-card">
+                <div class="chart-text">
+                    <span class="chart-number">World map</span>
+                    <h3>Music Across the World</h3>
+
+                    <p>
+                        A geographical view of listen counts grouped by artist country.
+                        A logarithmic color scale makes differences in listening
+                        activity easier to explore.
+                    </p>
+                </div>
+
+                <a class="chart-frame" href="charts/world_map.png"
+                   target="_blank" rel="noopener noreferrer">
+                    <img
+                        src="charts/world_map.png"
+                        alt="World map showing listen counts grouped by artist country">
+                </a>
+                <p class="chart-hint">Click the chart to open it in full size.</p>
+            </article>
+
+        </section>
+
+    </main>
+
+
+    <footer>
+        <div class="container footer-content">
+            <p>Music Data Visualization · Built with Python</p>
+            <p>© Håkan Fridlund</p>
+        </div>
+    </footer>
+
+</body>
+</html>

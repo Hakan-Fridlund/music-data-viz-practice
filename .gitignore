@@ -221,5 +221,4 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
-
-.env
+git ls-files .env
