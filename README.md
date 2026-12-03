@@ -2,7 +2,13 @@
 
 A practice project for building clear, readable charts from data-heavy music datasets using open music APIs.
 
-> **Status:** ListenBrainz API integration and three chart types implemented.
+**Status:** ListenBrainz API integration, three chart types, automated daily updates and a published website.
+
+## 🌐 Live website
+
+**[Visit Music Data Visualization](https://hakan-fridlund.github.io/music-data-viz-practice/)**
+
+The website displays the latest generated charts and is automatically updated daily through GitHub Actions.
 
 ## Goal
 
@@ -19,9 +25,14 @@ Last.fm and Apple Music were also considered, but their API access was not suita
 ## Implemented features 📊
 
 - **ListenBrainz API integration:** Fetches sitewide music statistics through the ListenBrainz API.
-- **Line chart:** Displays daily or cumulative listens for the top N artists, with selectable logarithmic scaling, distinct markers and direct labels.
-- **Horizontal bar chart:** Displays the most listened-to artists, ranked by listen count.
-- **World map:** Visualizes artist listen counts by country using a choropleth map, with a selectable color scale and a ranking of the top countries.
+- **Line chart:** Displays daily listens for the top 10 artists, with logarithmic scaling.
+- **Horizontal bar chart:** Displays the 20 most listened-to artists, ranked by listen count.
+- **World map:** Visualizes artist listen counts by country using a choropleth map and logarithmic color scaling.
+- **Automated chart generation:** A Python script fetches the latest statistics and generates all three charts.
+- **Automated updates:** GitHub Actions runs the update script daily and commits changed chart images to the repository.
+- **Website hosting:** GitHub Pages publishes the website using HTML and CSS.
+- **Automated deployment:** GitHub Actions publishes the updated website after generating the charts.
+- **Manual workflow execution:** The update and deployment workflow can also be started manually from GitHub Actions.
 
 ## Design choices 🎨
 
@@ -41,6 +52,31 @@ Last.fm and Apple Music were also considered, but their API access was not suita
 - **GeoPandas** – geographic data and choropleth maps
 - **Jupyter Notebook** – interactive development and chart presentation
 - **Requests** – API communication
+- **HTML & CSS** – website structure and styling
+- **GitHub Actions** – automated chart generation and deployment
+- **GitHub Pages** – website hosting
+
+## Project structure 📁
+
+```text
+music-data-viz-practice/
+├── .github/
+│   └── workflows/
+│       └── daily_update.yml
+├── charts/
+│   ├── daily_listens.png
+│   ├── top_artists.png
+│   └── world_map.png
+├── images/
+├── .gitignore
+├── index.html
+├── notebook.ipynb
+├── requirements.txt
+├── style.css
+├── update_charts.py
+├── visualization_policy.md
+└── viz.py
+```
 
 ## Installation & usage ⚙️
 
@@ -100,17 +136,40 @@ Make sure the notebook is using the project's `.venv` Python environment as its 
 
 Run the notebook cells in order to fetch the data and generate the visualizations.
 
+### 8. Generate charts independently
+
+To fetch the latest statistics and regenerate all three chart images without running the notebook:
+
+```bash
+python update_charts.py
+```
+
+The generated images are saved in the `charts/` directory.
+
+## Automated updates 🔄
+
+The project uses GitHub Actions to automate the chart generation and website deployment.
+
+- **Schedule:** Runs daily at 05:00 UTC.
+- **Data period:** Uses the current month's ListenBrainz statistics (`this_month`).
+- **Chart generation:** Runs `update_charts.py` on a GitHub-hosted runner.
+- **Version control:** Commits updated chart images to the repository when changes are detected.
+- **Deployment:** Publishes the website to GitHub Pages after chart generation.
+- **Manual execution:** The workflow can also be triggered manually from the repository's Actions tab.
+
+The workflow is defined in `.github/workflows/daily_update.yml`.
+
+## Data limitations ⚠️
+
+ListenBrainz has reported instability in its statistics infrastructure. Some API endpoints may return inconsistent results, including missing artists, different listen counts and incorrect reporting of elapsed days in the current month.
+
+The website includes a data notice describing these limitations. Consequently, the charts should be interpreted with these API inconsistencies in mind.
+
 ## Potential growth 🌱
 
-Possible future expansion into a web-based dashboard combining static and interactive visualizations:
+Possible future expansion of the project:
 
 - **Plotly:** Create interactive charts using the same pandas data to complement the static Seaborn/Matplotlib plots.
-- **HTML export:** Export Plotly charts as standalone HTML files.
-- **Web interface:** Build a dashboard using Python-based frameworks such as Streamlit or Flask with HTML templates (Jinja2).
-- **Interactive controls:** Add widgets for customizing plot parameters such as the number of categories, axis scale and display options.
-- **Automated data fetching:** Schedule daily API data collection and processing using GitHub Actions or alternatives such as GitLab CI/CD.
-- **Web hosting:** Host the dashboard using a Python-compatible hosting service, such as Streamlit Community Cloud or Render. Static hosting could also be used for pre-generated charts.
-- **Automated deployment:** Automate publishing through GitHub Actions, GitLab CI/CD or the hosting platform's deployment integration.
 
 ## Roadmap 🗺️
 
@@ -120,4 +179,7 @@ Possible future expansion into a web-based dashboard combining static and intera
 3. ~~Build the initial charts in a Jupyter Notebook.~~ DONE
 4. ~~Develop color palettes and layouts for improved readability.~~ DONE
 5. ~~Document the visualizations and results in the notebook.~~ DONE
-6. Explore interactive visualizations and dashboard development in potential growth.
+6. ~~Build a static website to present the charts.~~ DONE
+7. ~~Automate daily data fetching and chart generation.~~ DONE
+8. ~~Publish the website using GitHub Pages and automate deployment.~~ DONE
+9. Develop interactive visualizations using Plotly.
