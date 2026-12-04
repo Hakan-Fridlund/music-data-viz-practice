@@ -14,7 +14,7 @@ CHARTS_DIR.mkdir(exist_ok=True)
 
 
 def main():
-    daily, top_artists, artist_map, _ = fetch_data("this_month")
+    daily, top_artists, artist_map, top_tracks, artist_activity, release_stats = fetch_data("this_month")
 
     plot_line(daily, n=10, log=True, save_path=CHARTS_DIR / "daily_listens.png")
 
