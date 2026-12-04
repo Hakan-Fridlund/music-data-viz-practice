@@ -84,6 +84,10 @@ summary:focus-visible {
     font-size: 1.1rem;
 }
 
+.intro-extra {
+    margin-top: 12px;
+}
+
 .project-links {
     display: flex;
     flex-wrap: wrap;
@@ -179,6 +183,26 @@ main {
 }
 
 /* Charts */
+
+.chart-section + .chart-section {
+    margin-top: 90px;
+}
+
+.chart-section > h2 {
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    padding-bottom: 14px;
+    margin-bottom: 40px;
+    border-bottom: 2px solid var(--line);
+}
+
+.placeholder {
+    background: var(--surface);
+    border: 2px dashed var(--line);
+    border-radius: var(--radius);
+    padding: 60px 24px;
+    text-align: center;
+    color: var(--muted);
+}
 
 .chart-grid {
     display: flex;

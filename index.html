@@ -25,15 +25,15 @@
                 on turning data-heavy music statistics into readable and meaningful charts.
             </p>
 
+            <p class="intro intro-extra">
+                The data comes from the ListenBrainz API, which updates every day,
+                so the charts reflect fresh daily data.
+            </p>
+
             <div class="project-links">
                 <a href="https://github.com/Hakan-Fridlund/music-data-viz-practice#readme"
                    target="_blank" rel="noopener noreferrer">
-                    Project documentation ↗
-                </a>
-
-                <a href="https://github.com/Hakan-Fridlund/music-data-viz-practice"
-                   target="_blank" rel="noopener noreferrer">
-                    GitHub repository ↗
+                    GitHub repository &amp; documentation ↗
                 </a>
 
                 <a href="https://listenbrainz.org/"
@@ -97,50 +97,10 @@
         </section>
 
 
-        <section class="chart-grid">
+        <section class="chart-section" id="static-charts" aria-labelledby="static-title">
+            <h2 id="static-title">Static charts</h2>
 
-            <article class="chart-card">
-                <div class="chart-text">
-                    <span class="chart-number">Line chart</span>
-                    <h3>Daily Listening Activity</h3>
-
-                    <p>
-                        Daily listens for the top 10 artists during the current month.
-                        A logarithmic scale helps reveal differences between artists
-                        with widely varying listen counts.
-                    </p>
-                </div>
-
-                <a class="chart-frame" href="charts/daily_listens.png"
-                   target="_blank" rel="noopener noreferrer">
-                    <img
-                        src="charts/daily_listens.png"
-                        alt="Line chart showing daily listens for the top 10 artists">
-                </a>
-                <p class="chart-hint">Click the chart to open it in full size.</p>
-            </article>
-
-
-            <article class="chart-card">
-                <div class="chart-text">
-                    <span class="chart-number">Bar chart</span>
-                    <h3>Most Listened-to Artists</h3>
-
-                    <p>
-                        A ranking of the 20 most listened-to artists,
-                        based on their total listen counts during the current month.
-                    </p>
-                </div>
-
-                <a class="chart-frame" href="charts/top_artists.png"
-                   target="_blank" rel="noopener noreferrer">
-                    <img
-                        src="charts/top_artists.png"
-                        alt="Horizontal bar chart ranking the 20 most listened-to artists">
-                </a>
-                <p class="chart-hint">Click the chart to open it in full size.</p>
-            </article>
-
+            <div class="chart-grid">
 
             <article class="chart-card">
                 <div class="chart-text">
@@ -148,9 +108,7 @@
                     <h3>Music Across the World</h3>
 
                     <p>
-                        A geographical view of listen counts grouped by artist country.
-                        A logarithmic color scale makes differences in listening
-                        activity easier to explore.
+                        A geographical view of listen counts grouped by artist country. A logarithmic color scale makes differences in listening activity easier to explore.
                     </p>
                 </div>
 
@@ -163,7 +121,58 @@
                 <p class="chart-hint">Click the chart to open it in full size.</p>
             </article>
 
+            <article class="chart-card">
+                <div class="chart-text">
+                    <span class="chart-number">Line chart</span>
+                    <h3>Daily Listening Activity</h3>
+
+                    <p>
+                        Daily listens for the top 10 artists during the current month. A logarithmic scale helps reveal differences between artists with widely varying listen counts.
+                    </p>
+                </div>
+
+                <a class="chart-frame" href="charts/daily_listens.png"
+                   target="_blank" rel="noopener noreferrer">
+                    <img
+                        src="charts/daily_listens.png"
+                        alt="Line chart showing daily listens for the top 10 artists">
+                </a>
+                <p class="chart-hint">Click the chart to open it in full size.</p>
+            </article>
+
+            <article class="chart-card">
+                <div class="chart-text">
+                    <span class="chart-number">Bar chart</span>
+                    <h3>Most Listened-to Artists</h3>
+
+                    <p>
+                        A ranking of the 20 most listened-to artists, based on their total listen counts during the current month.
+                    </p>
+                </div>
+
+                <a class="chart-frame" href="charts/top_artists.png"
+                   target="_blank" rel="noopener noreferrer">
+                    <img
+                        src="charts/top_artists.png"
+                        alt="Horizontal bar chart ranking the 20 most listened-to artists">
+                </a>
+                <p class="chart-hint">Click the chart to open it in full size.</p>
+            </article>
+
+            </div>
         </section>
+
+
+        <section class="chart-section" id="interactive-charts" aria-labelledby="interactive-title">
+            <h2 id="interactive-title">Interactive charts</h2>
+
+            <div class="chart-grid">
+                <div class="placeholder">
+                    <p>Interactive Plotly charts are coming soon.</p>
+                </div>
+            </div>
+        </section>
+
 
     </main>
 
