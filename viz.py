@@ -553,51 +553,27 @@ def plot_artist_bubble(artist_activity, n=20, colormap=None, save_path=None):
 
     n = max(1, min(n, 20))
 
-    artist_stats = (
-        artist_activity
-        .groupby("artist", as_index=False)
-        .agg(
-            album_count=("album", "nunique"),
+    artist_stats = (artist_activity .groupby("artist", as_index=False)
+        .agg(album_count=("album", "nunique"),
             total_listens=("listen_count", "sum"),
-            top_album_listens=("listen_count", "max")
-        )
-        .nlargest(n, "total_listens")
-    )
+            top_album_listens=("listen_count", "max"))
+        .nlargest(n, "total_listens"))
 
     colors = _get_colors(len(artist_stats), colormap)
 
-    fig = px.scatter(
-        artist_stats,
-        x="album_count",
-        y="total_listens",
-        size="top_album_listens",
-        color="artist",
-        color_discrete_sequence=colors,
-        hover_name="artist",
-        hover_data={
-            "album_count": True,
-            "total_listens": ":,",
-            "top_album_listens": ":,"
-        },
-        size_max=55,
-        opacity=0.75
-    )
+    fig = px.scatter( artist_stats, x="album_count", y="total_listens", size="top_album_listens",
+        color="artist", color_discrete_sequence=colors, hover_name="artist",
+        hover_data={"album_count": True, "total_listens": ":,", "top_album_listens": ":,"},
+        size_max=55, opacity=0.75)
 
-    fig.update_layout(
-        title=dict(
-            text=f"<b>Top {len(artist_stats)} Artists – Catalogue Activity</b>",
-            x=0.5,
-            font=dict(family="DejaVu Sans", size=14)
-        ),
-        template="simple_white",
-        font=dict(family="DejaVu Sans", size=11),
-        width=1200,
-        height=750,
-        xaxis_title="Number of Unique Albums",
-        yaxis_title="Total Listens",
-        legend_title_text="Artist",
-        margin=dict(t=70, l=60, r=20, b=60)
-    )
+    fig.update_layout(title=dict( text=f"<b>Top {len(artist_stats)} Artists – Catalogue Activity</b>",
+            x=0.5, font=dict(family="DejaVu Sans", size=14)), template="simple_white", font=dict(family="DejaVu Sans", size=11),
+            width=1200, height=750, xaxis_title="Number of Unique Albums", yaxis_title="Total Listens", legend_title_text="Artist",
+            margin=dict(t=70, l=60, r=20, b=60))
+
+    fig.update_xaxes(showgrid=True, gridcolor="#EAEAEA", gridwidth=0.5)
+
+    fig.update_yaxes(showgrid=True, gridcolor="#EAEAEA", gridwidth=0.5)
 
     if save_path:
         fig.write_html(save_path)
