@@ -169,6 +169,7 @@ def fetch_data(stat_range="month"):
     activity = _get("artist-activity", {"range": "all_time"})
 
     albums = []
+    
 
     for artist in activity["artist_activity"]:
         for album in artist["albums"]:
@@ -178,8 +179,19 @@ def fetch_data(stat_range="month"):
                 "listen_count": album["listen_count"]})
 
     artist_activity = pd.DataFrame(albums)
+    artist_activity = (artist_activity.groupby(["artist", "album"], as_index=False)["listen_count"].sum())
 
-    return daily, top_artists, artist_map, top_tracks, artist_activity
+    releases = _get("releases", {"range": stat_range, "count": 1000})
+    release_stats = pd.DataFrame(releases["releases"])
+
+    release_stats = release_stats.explode("artist_mbids")
+
+    release_stats = (release_stats.groupby(
+        ["artist_mbids", "artist_name", "release_mbid", "release_name"], as_index=False, dropna=False)
+    .agg(listen_count=("listen_count", "sum")))
+
+
+    return daily, top_artists, artist_map, top_tracks, artist_activity, release_stats
 
 
 #==================plotting functions=========================================================================================
@@ -208,6 +220,18 @@ def _spread(y, gap, lo, hi):
     out[order] = pos
     return out
 
+def _get_colors(n, colormap=None):
+    """Select and return n colors from a suitable palette."""
+
+    if colormap is None:
+        colormap = "okabe_ito" if n <= 6 else "glasbey_20"
+
+    colors = PALETTES[colormap] if isinstance(colormap, str) else colormap
+
+    if n > len(colors):
+        raise ValueError(f"Palette has {len(colors)} colors, but n={n}")
+
+    return colors[:n]
 
 
 #===============static plotting functions / Seaborn / matplotlib================================
@@ -429,7 +453,7 @@ def plot_world_map(artist_map, top_n=10, cmap="YlOrBr", log_scale=True, save_pat
 
     plt.show()
 
-#===================interactive plotting functions / Plotly==================================================
+#=================== interactive plotting functions / Plotly =================================================
 
 def plot_artist_treemap(df, color_scale="YlOrBr", save_path=None):
     """Create a treemap of sitewide artist and album listening activity."""
@@ -470,6 +494,110 @@ def plot_artist_sunburst(df, color_scale="YlOrBr", save_path=None):
             "<extra></extra>"))
 
     fig.update_coloraxes(colorbar=dict(title="Listen count", thickness=15, len=0.75))
+
+    if save_path:
+        fig.write_html(save_path)
+
+    fig.show()
+
+
+
+
+def plot_artist_sankey(df, colormap=glasbey_20, save_path=None):
+    """Plot an interactive Sankey diagram of artist and album listening activity."""
+
+    artists = df["artist"].unique().tolist()
+    albums = df["album"].unique().tolist()
+
+    labels = artists + albums
+
+    artist_indices = {artist: index for index, artist in enumerate(artists)}
+
+    album_indices = {album: index + len(artists) for index, album in enumerate(albums)}
+
+    artist_colors = {artist: colormap[index % len(colormap)]for index, artist in enumerate(artists)}
+
+    node_colors = ([artist_colors[artist] for artist in artists]
+        + [artist_colors[artist] for artist, album in zip(
+            df["artist"], df["album"])])
+
+    link_colors = [f"rgba({int(color[1:3], 16)}, {int(color[3:5], 16)}, "f"{int(color[5:7], 16)}, 0.25)"
+        for color in df["artist"].map(artist_colors)]
+
+    source = df["artist"].map(artist_indices).tolist()
+    target = df["album"].map(album_indices).tolist()
+    values = df["listen_count"].tolist()
+
+    fig = go.Figure(go.Sankey(arrangement="snap",node=dict(label=labels, pad=15, thickness=18,
+                line=dict(color="black", width=0.5), color=node_colors,hovertemplate="%{label}<extra></extra>"),
+                link=dict(source=source, target=target, value=values, color=link_colors, hovertemplate=(
+                    "%{source.label} → %{target.label}<br>"
+                    "Listens: %{value:,.0f}"
+                    "<extra></extra>"))))
+
+    fig.update_layout(title=dict(text="<b>Artist and Album Listening Activity (All Time)</b>",
+                x=0.5, font=dict(family="DejaVu Sans", size=14)), template="simple_white",
+        font=dict(family="DejaVu Sans", size=11), width=1200, height=750, margin=dict(t=70, l=10, r=10, b=10))
+
+    if save_path:
+        fig.write_html(save_path)
+
+    fig.show()
+
+
+
+
+
+def plot_artist_bubble(artist_activity, n=20, colormap=None, save_path=None):
+    """Plot an interactive bubble chart of artist catalogue activity."""
+
+    n = max(1, min(n, 20))
+
+    artist_stats = (
+        artist_activity
+        .groupby("artist", as_index=False)
+        .agg(
+            album_count=("album", "nunique"),
+            total_listens=("listen_count", "sum"),
+            top_album_listens=("listen_count", "max")
+        )
+        .nlargest(n, "total_listens")
+    )
+
+    colors = _get_colors(len(artist_stats), colormap)
+
+    fig = px.scatter(
+        artist_stats,
+        x="album_count",
+        y="total_listens",
+        size="top_album_listens",
+        color="artist",
+        color_discrete_sequence=colors,
+        hover_name="artist",
+        hover_data={
+            "album_count": True,
+            "total_listens": ":,",
+            "top_album_listens": ":,"
+        },
+        size_max=55,
+        opacity=0.75
+    )
+
+    fig.update_layout(
+        title=dict(
+            text=f"<b>Top {len(artist_stats)} Artists – Catalogue Activity</b>",
+            x=0.5,
+            font=dict(family="DejaVu Sans", size=14)
+        ),
+        template="simple_white",
+        font=dict(family="DejaVu Sans", size=11),
+        width=1200,
+        height=750,
+        xaxis_title="Number of Unique Albums",
+        yaxis_title="Total Listens",
+        legend_title_text="Artist",
+        margin=dict(t=70, l=60, r=20, b=60)
+    )
 
     if save_path:
         fig.write_html(save_path)
