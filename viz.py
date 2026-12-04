@@ -3,7 +3,6 @@ Module for palette and visualization settings,
 loading api and plotting functions.
 """
 
-from calendar import month
 import os
 import pandas as pd
 import requests
@@ -14,7 +13,7 @@ import plotly.graph_objects as go
 import numpy as np
 import geopandas as gpd
 import matplotlib.pyplot as plt
-from matplotlib.ticker import FuncFormatter, LogLocator, NullLocator, MaxNLocator
+from matplotlib.ticker import FuncFormatter, LogLocator, NullLocator
 from matplotlib.transforms import offset_copy
 from matplotlib.colors import LogNorm, Normalize
 
@@ -169,7 +168,7 @@ def fetch_data(stat_range="month"):
     activity = _get("artist-activity", {"range": "all_time"})
 
     albums = []
-    
+
 
     for artist in activity["artist_activity"]:
         for album in artist["albums"]:
@@ -347,7 +346,7 @@ def plot_line(daily, n=10, palette=None, log=False, cumulative=False, height=9, 
 def plot_barh(top_artists, n=10, palette=None, height=7, save_path=None):
     """Horizontal bar chart of the top n artists by listen count."""
 
-    
+
     df = top_artists.nlargest(n, "listen_count").sort_values("listen_count")
     month = pd.to_datetime(top_artists.attrs["from_ts"], unit="s").strftime("%B %Y")
 
@@ -461,7 +460,7 @@ def plot_artist_treemap(df, color_scale="YlOrBr", save_path=None):
     fig = px.treemap(df, path=["artist", "album"], values="listen_count", color="listen_count",
         color_continuous_scale=color_scale, title="Sitewide Artist and Album Activity (All Time)")
 
-    fig.update_traces(marker=dict(line=dict(color="white", width=2)), textinfo="label", 
+    fig.update_traces(marker=dict(line=dict(color="white", width=2)), textinfo="label",
             hovertemplate=(
             "<b>%{label}</b><br>"
             "Listens: %{value:,}"
@@ -485,7 +484,7 @@ def plot_artist_sunburst(df, color_scale="YlOrBr", save_path=None):
         color_continuous_scale=color_scale, title="Artist and Album Activity (All Time)", width=1200, height=750)
 
     fig.update_layout( template="simple_white", font=dict(family="DejaVu Sans", size=11),
-        title=dict(x=0.5, font=dict(family="DejaVu Sans", size=14, weight="bold")), 
+        title=dict(x=0.5, font=dict(family="DejaVu Sans", size=14, weight="bold")),
         margin=dict(t=70, l=10, r=10, b=10))
 
     fig.update_traces(textinfo="label", hovertemplate=(
@@ -568,8 +567,8 @@ def plot_artist_bubble(artist_activity, n=20, colormap=None, save_path=None):
 
     fig.update_layout(title=dict( text=f"<b>Top {len(artist_stats)} Artists – Catalogue Activity</b>",
             x=0.5, font=dict(family="DejaVu Sans", size=14)), template="simple_white", font=dict(family="DejaVu Sans", size=11),
-            width=1200, height=750, xaxis_title="Number of Unique Albums", yaxis_title="Total Listens", legend_title_text="Artist",
-            margin=dict(t=70, l=60, r=20, b=60))
+            width=1200, height=750, xaxis_title="Number of Unique Albums", yaxis_title="Total Listens",
+            legend_title_text="Artist",margin=dict(t=70, l=60, r=20, b=60))
 
     fig.update_xaxes(showgrid=True, gridcolor="#EAEAEA", gridwidth=0.5)
 
