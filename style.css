@@ -88,6 +88,16 @@ summary:focus-visible {
     margin-top: 12px;
 }
 
+.intro a {
+    color: #8cc3ec;
+    font-weight: 600;
+    text-underline-offset: 3px;
+}
+
+.intro a:hover {
+    color: #fff;
+}
+
 .project-links {
     display: flex;
     flex-wrap: wrap;
