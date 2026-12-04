@@ -451,3 +451,27 @@ def plot_artist_treemap(df, color_scale="YlOrBr", save_path=None):
         fig.write_html(save_path)
 
     fig.show()
+
+
+
+def plot_artist_sunburst(df, color_scale="YlOrBr", save_path=None):
+    """Plot an interactive Sunburst chart of artist and album listening activity."""
+
+    fig = px.sunburst(df, path=["artist", "album"], values="listen_count", color="listen_count",
+        color_continuous_scale=color_scale, title="Artist and Album Activity (All Time)", width=1200, height=750)
+
+    fig.update_layout( template="simple_white", font=dict(family="DejaVu Sans", size=11),
+        title=dict(x=0.5, font=dict(family="DejaVu Sans", size=14, weight="bold")), 
+        margin=dict(t=70, l=10, r=10, b=10))
+
+    fig.update_traces(textinfo="label", hovertemplate=(
+            "<b>%{label}</b><br>"
+            "Listens: %{value:,}"
+            "<extra></extra>"))
+
+    fig.update_coloraxes(colorbar=dict(title="Listen count", thickness=15, len=0.75))
+
+    if save_path:
+        fig.write_html(save_path)
+
+    fig.show()
