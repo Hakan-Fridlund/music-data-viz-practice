@@ -8,6 +8,9 @@ import os
 import pandas as pd
 import requests
 import seaborn as sns
+import plotly.express as px
+import plotly.io as pio
+import plotly.graph_objects as go
 import numpy as np
 import geopandas as gpd
 import matplotlib.pyplot as plt
@@ -46,7 +49,7 @@ sns.set_theme(
     style='whitegrid',
     font='DejaVu Sans'
 )
-#====IMPORTANT================================================================================================
+#====Global settings ========IMPORTANT========================================================================
 # SEABORN - For these diagram types (see below) saturation needs to be manually set to 1 (since standard=0.75)
 # sns.barplot() /sns.countplot() / sns.boxplot() / sns.violinplot()	/ sns.boxenplot()
 #=============================================================================================================
@@ -99,8 +102,18 @@ plt.rcParams['savefig.bbox'] = 'tight'
 plt.rcParams['savefig.facecolor'] = 'white'
 
 
+pio.templates["project"] = go.layout.Template(layout=dict(font=dict(family="DejaVu Sans",size=11,color="#222222"),
+        title=dict(font=dict(size=14,weight='bold'),x=0.5),
+        paper_bgcolor="white",plot_bgcolor="white",
+        margin=dict(t=70, l=60, r=60, b=55),xaxis=dict(title=dict(font=dict(size=11)),tickfont=dict(size=10)),
+        yaxis=dict(title=dict(font=dict(size=11)),tickfont=dict(size=10)),
+        legend=dict(font=dict(size=10),title=dict(font=dict(size=11)))))
+
+pio.templates.default = "project"
 
 
+
+#===========data fetching functions====================================================================================
 def _get(endpoint, params=None):
     """Request one sitewide stats endpoint and return its payload."""
     headers = {}
@@ -119,8 +132,8 @@ def _get(endpoint, params=None):
 def fetch_data(stat_range="month"):
     """Fetch sitewide ListenBrainz stats.
 
-    Returns four DataFrames: listens per artist per day, top artists,
-    artist map and top tracks.
+    Returns five DataFrames: listens per artist per day, top artists,
+    artist map,  top tracks, and artist activity.
     """
     evolution = _get("artist-evolution-activity", {"range": stat_range})
     artists = _get("artists", {"range": stat_range, "count": 1000})
@@ -153,10 +166,23 @@ def fetch_data(stat_range="month"):
     recordings = _get("recordings", {"range": stat_range, "count": 20})
     top_tracks = pd.DataFrame(recordings["recordings"])
 
-    return daily, top_artists, artist_map, top_tracks
+    activity = _get("artist-activity", {"range": "all_time"})
+
+    albums = []
+
+    for artist in activity["artist_activity"]:
+        for album in artist["albums"]:
+            albums.append({
+                "artist": artist["name"],
+                "album": album["name"],
+                "listen_count": album["listen_count"]})
+
+    artist_activity = pd.DataFrame(albums)
+
+    return daily, top_artists, artist_map, top_tracks, artist_activity
 
 
-
+#==================plotting functions=========================================================================================
 def _spread(y, gap, lo, hi):
     """ helper function to move label positions (pixels) as little as possible so that neighbours
     are at least `gap` apart, and keep them between lo and hi."""
@@ -182,6 +208,9 @@ def _spread(y, gap, lo, hi):
     out[order] = pos
     return out
 
+
+
+#===============static plotting functions / Seaborn / matplotlib================================
 
 def plot_line(daily, n=10, palette=None, log=False, cumulative=False, height=9, save_path=None):
     """Line chart of the top n artists, with direct labels at the line ends.
@@ -288,10 +317,6 @@ def plot_line(daily, n=10, palette=None, log=False, cumulative=False, height=9, 
         fig.savefig(save_path, dpi=120, bbox_inches="tight")
 
     plt.show()
-
-
-
-
 
 
 
@@ -403,3 +428,26 @@ def plot_world_map(artist_map, top_n=10, cmap="YlOrBr", log_scale=True, save_pat
         fig.savefig(save_path, dpi=120, bbox_inches="tight")
 
     plt.show()
+
+#===================interactive plotting functions / Plotly==================================================
+
+def plot_artist_treemap(df, color_scale="YlOrBr", save_path=None):
+    """Create a treemap of sitewide artist and album listening activity."""
+
+    fig = px.treemap(df, path=["artist", "album"], values="listen_count", color="listen_count",
+        color_continuous_scale=color_scale, title="Sitewide Artist and Album Activity (All Time)")
+
+    fig.update_traces(marker=dict(line=dict(color="white", width=2)), textinfo="label", 
+            hovertemplate=(
+            "<b>%{label}</b><br>"
+            "Listens: %{value:,}"
+            "<extra></extra>"))
+
+    fig.update_coloraxes(colorbar=dict(title="Listen count", thickness=15, len=0.75))
+
+    fig.update_layout(width=1200, height=750)
+
+    if save_path:
+        fig.write_html(save_path)
+
+    fig.show()
