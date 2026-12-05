@@ -578,3 +578,129 @@ def plot_artist_bubble(artist_activity, n=20, colormap=None, save_path=None):
         fig.write_html(save_path)
 
     fig.show()
+
+
+def plot_weekday_polar(weekly_activity, n=20, colormap=None, save_path=None):
+    """Polar bar chart of top artists' listening activity by weekday."""
+
+    weekdays = [
+        "Monday", "Tuesday", "Wednesday", "Thursday",
+        "Friday", "Saturday", "Sunday"
+    ]
+
+    # Calculate total listens for each weekday
+    weekday_totals = (
+        weekly_activity.groupby("time_unit")["listen_count"]
+        .sum()
+    )
+
+    weekday_labels = [
+        f"<b>{day}</b><br>{weekday_totals.get(day, 0):,.0f}"
+        for day in weekdays
+    ]
+
+    # Select top artists by total listen count
+    artist_totals = (
+        weekly_activity.groupby("artist_name")["listen_count"]
+        .sum()
+        .sort_values(ascending=False)
+    )
+
+    artist_order = artist_totals.head(n).index.tolist()
+
+    df = weekly_activity[
+        weekly_activity["artist_name"].isin(artist_order)
+    ].copy()
+
+    df = (
+        df.groupby(["time_unit", "artist_name"], as_index=False)
+        ["listen_count"].sum()
+    )
+
+    df["time_unit"] = pd.Categorical(
+        df["time_unit"], categories=weekdays, ordered=True
+    )
+    df = df.sort_values("time_unit")
+
+    # Assign colors to artists
+    colors = _get_colors(len(artist_order), colormap)
+    color_map = dict(zip(artist_order, colors))
+
+    fig = px.bar_polar(
+        df,
+        r="listen_count",
+        theta="time_unit",
+        color="artist_name",
+        color_discrete_map=color_map,
+        category_orders={
+            "artist_name": artist_order,
+            "time_unit": weekdays
+        },
+        title="Listen Activity by Weekday – Last 7 Days",
+        width=1200,
+        height=750
+    )
+
+    fig.update_layout(
+        template="simple_white",
+        font=dict(family="DejaVu Sans", size=11),
+        title=dict(
+            text="<b>Listen Activity by Weekday – Last 7 Days</b>",
+            x=0.5,
+            font=dict(family="DejaVu Sans", size=16)
+        ),
+        margin=dict(t=80, l=40, r=40, b=40),
+        legend=dict(
+            title=dict(text=f"Top {n} Artists"),
+            traceorder="normal"
+        ),
+        polar=dict(
+            bgcolor="white",
+            angularaxis=dict(
+                categoryorder="array",
+                categoryarray=weekdays,
+                tickmode="array",
+                tickvals=weekdays,
+                ticktext=weekday_labels,
+                tickfont=dict(
+                    family="DejaVu Sans",
+                    size=13,
+                    color="black"
+                ),
+                showline=False,
+                showgrid=False,
+                ticks=""
+            ),
+            radialaxis=dict(
+                showline=False,
+                showgrid=True,
+                gridcolor="#B0B0B0",
+                gridwidth=1.2,
+                showticklabels=True,
+                tickfont=dict(
+                    family="DejaVu Sans",
+                    size=12,
+                    color="black"
+                ),
+                ticks="outside",
+                ticklen=5,
+                tickwidth=1.2,
+                tickcolor="#555555"
+            )
+        )
+    )
+
+    fig.update_traces(
+        marker=dict(line=dict(width=0)),
+        hovertemplate=(
+            "<b>%{theta}</b><br>"
+            "Artist: %{fullData.name}<br>"
+            "Listens: %{r:,.0f}"
+            "<extra></extra>"
+        )
+    )
+
+    if save_path:
+        fig.write_html(save_path)
+
+    fig.show()
