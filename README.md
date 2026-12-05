@@ -1,20 +1,22 @@
 # music-data-viz-practice 🎧
 
-A practice project for building clear, readable charts from data-heavy music datasets using open music APIs.
+A practice project for building clear, readable visualizations from music datasets using the ListenBrainz API.
 
-**Status:** ListenBrainz API integration, three chart types, automated daily updates and a published website.
-
-## 🌐 Live website
-
-**[Visit Music Data Visualization](https://hakan-fridlund.github.io/music-data-viz-practice/)**
-
-The website displays the latest generated charts and is automatically updated daily through GitHub Actions.
+> **Status:** ListenBrainz API integration, static and interactive visualizations, automated chart generation and GitHub Pages publishing implemented.
 
 ## Goal
 
 Practice creating charts that remain readable when visualizing large amounts of data: many categories, multiple lines, different colors and wide variations in values. The music data is the material, and the charts are the focus.
 
 The project also serves as a practical way to test and develop my own [visualization policy](visualization_policy.md), covering color palettes, accessibility and general design principles for figures.
+
+## Website 🌐
+
+The project website is published using GitHub Pages.
+
+**[Visit the Music Data Visualization website](https://hakan-fridlund.github.io/music-data-viz-practice/)**
+
+The website displays the latest generated charts, including both static and interactive visualizations.
 
 ## Data sources 🔗
 
@@ -25,14 +27,17 @@ Last.fm and Apple Music were also considered, but their API access was not suita
 ## Implemented features 📊
 
 - **ListenBrainz API integration:** Fetches sitewide music statistics through the ListenBrainz API.
-- **Line chart:** Displays daily listens for the top 10 artists, with logarithmic scaling.
-- **Horizontal bar chart:** Displays the 20 most listened-to artists, ranked by listen count.
-- **World map:** Visualizes artist listen counts by country using a choropleth map and logarithmic color scaling.
-- **Automated chart generation:** A Python script fetches the latest statistics and generates all three charts.
-- **Automated updates:** GitHub Actions runs the update script daily and commits changed chart images to the repository.
-- **Website hosting:** GitHub Pages publishes the website using HTML and CSS.
-- **Automated deployment:** GitHub Actions publishes the updated website after generating the charts.
-- **Manual workflow execution:** The update and deployment workflow can also be started manually from GitHub Actions.
+- **Line chart:** Displays daily or cumulative listens for the top N artists, with selectable logarithmic scaling, distinct markers and direct labels.
+- **Horizontal bar chart:** Displays the most listened-to artists, ranked by listen count.
+- **World map:** Visualizes artist listen counts by country using a choropleth map, with a selectable color scale and a ranking of the top countries.
+- **Sunburst chart:** Displays artist and album listening activity in a hierarchical visualization.
+- **Sunburst color showcase:** Compares multiple Plotly color scales using the same dataset.
+- **Treemap:** Displays artist and album listening activity using nested rectangles.
+- **Bubble chart:** Compares artist listening activity through bubble sizes.
+- **Polar chart:** Visualizes listening activity across weekdays for selected artists.
+- **Experimental visualizations:** 3D scatter plots and Sankey diagrams were explored in the notebook but not selected for publication on the website.
+- **Automated chart generation:** GitHub Actions runs the update script to fetch data and regenerate the charts.
+- **Web publishing:** Publishes the generated charts through GitHub Pages.
 
 ## Design choices 🎨
 
@@ -41,6 +46,7 @@ Last.fm and Apple Music were also considered, but their API access was not suita
 - **Selectable N:** Data is fetched once, allowing the number of top entries to be selected when creating a plot.
 - **Logarithmic scaling:** Available where needed to make large differences in values easier to interpret.
 - **Actual values:** Legends and direct labels display numerical values whenever possible.
+- **Interactive visualizations:** Plotly charts provide interactive exploration, including hover information and zooming.
 
 ## Tech stack 🧰
 
@@ -48,35 +54,13 @@ Last.fm and Apple Music were also considered, but their API access was not suita
 - **pandas** – data handling and aggregation
 - **NumPy** – numerical operations
 - **Seaborn** – statistical plotting
-- **Matplotlib** – chart customization and visualization
+- **Matplotlib** – chart customization and static visualizations
+- **Plotly** – interactive visualizations
 - **GeoPandas** – geographic data and choropleth maps
 - **Jupyter Notebook** – interactive development and chart presentation
 - **Requests** – API communication
-- **HTML & CSS** – website structure and styling
-- **GitHub Actions** – automated chart generation and deployment
-- **GitHub Pages** – website hosting
-
-## Project structure 📁
-
-```text
-music-data-viz-practice/
-├── .github/
-│   └── workflows/
-│       └── daily_update.yml
-├── charts/
-│   ├── daily_listens.png
-│   ├── top_artists.png
-│   └── world_map.png
-├── images/
-├── .gitignore
-├── index.html
-├── notebook.ipynb
-├── requirements.txt
-├── style.css
-├── update_charts.py
-├── visualization_policy.md
-└── viz.py
-```
+- **GitHub Actions** – scheduled chart generation
+- **GitHub Pages** – static website hosting
 
 ## Installation & usage ⚙️
 
@@ -136,40 +120,19 @@ Make sure the notebook is using the project's `.venv` Python environment as its 
 
 Run the notebook cells in order to fetch the data and generate the visualizations.
 
-### 8. Generate charts independently
+## Automated updates ⚙️
 
-To fetch the latest statistics and regenerate all three chart images without running the notebook:
+GitHub Actions runs the chart update script to fetch the latest ListenBrainz statistics and regenerate the visualizations.
 
-```bash
-python update_charts.py
-```
-
-The generated images are saved in the `charts/` directory.
-
-## Automated updates 🔄
-
-The project uses GitHub Actions to automate the chart generation and website deployment.
-
-- **Schedule:** Runs daily at 05:00 UTC.
-- **Data period:** Uses the current month's ListenBrainz statistics (`this_month`).
-- **Chart generation:** Runs `update_charts.py` on a GitHub-hosted runner.
-- **Version control:** Commits updated chart images to the repository when changes are detected.
-- **Deployment:** Publishes the website to GitHub Pages after chart generation.
-- **Manual execution:** The workflow can also be triggered manually from the repository's Actions tab.
-
-The workflow is defined in `.github/workflows/daily_update.yml`.
-
-## Data limitations ⚠️
-
-ListenBrainz has reported instability in its statistics infrastructure. Some API endpoints may return inconsistent results, including missing artists, different listen counts and incorrect reporting of elapsed days in the current month.
-
-The website includes a data notice describing these limitations. Consequently, the charts should be interpreted with these API inconsistencies in mind.
+The script generates three static PNG charts and five interactive HTML charts in the `charts/` directory. The generated charts are then published through GitHub Pages.
 
 ## Potential growth 🌱
 
-Possible future expansion of the project:
+Possible future expansion:
 
-- **Plotly:** Create interactive charts using the same pandas data to complement the static Seaborn/Matplotlib plots.
+- **Web interface:** Develop a more comprehensive dashboard using Python-based hosting services, or static hosting if the charts are pre-generated.
+- **Interactive controls:** Add more options for customizing chart parameters, such as the number of categories, axis scale and display settings.
+- **Additional data sources:** Explore other music APIs if suitable access becomes available. And explore ListenBrainz upcoming changes to their API.
 
 ## Roadmap 🗺️
 
@@ -179,7 +142,6 @@ Possible future expansion of the project:
 3. ~~Build the initial charts in a Jupyter Notebook.~~ DONE
 4. ~~Develop color palettes and layouts for improved readability.~~ DONE
 5. ~~Document the visualizations and results in the notebook.~~ DONE
-6. ~~Build a static website to present the charts.~~ DONE
-7. ~~Automate daily data fetching and chart generation.~~ DONE
-8. ~~Publish the website using GitHub Pages and automate deployment.~~ DONE
-9. Develop interactive visualizations using Plotly.
+6. ~~Implement interactive visualizations using Plotly.~~ DONE
+7. ~~Automate chart generation using GitHub Actions.~~ DONE
+8. ~~Publish the generated charts using GitHub Pages.~~ DONE
