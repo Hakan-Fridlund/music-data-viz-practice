@@ -105,6 +105,122 @@
         </section>
 
 
+        <section class="chart-section" id="interactive-charts" aria-labelledby="interactive-title">
+            <h2 id="interactive-title">Interactive charts</h2>
+
+            <p class="section-note">
+                These charts are meant to be explored. Click, hover and experiment:
+                segments and legend entries respond to clicks, and the selection tools
+                in the upper right corner of each chart let you zoom, pan and select.
+                Double-click a chart to reset the view.
+            </p>
+
+            <div class="chart-grid">
+
+                <article class="chart-card">
+                    <div class="chart-text">
+                        <span class="chart-number">Sunburst</span>
+                        <h3>Artists and Albums</h3>
+
+                        <p>
+                            Sitewide listening activity (all time) by artist and album. The inner ring shows artists, the outer ring their albums, and larger segments mean more listens. Click a segment to drill down.
+                        </p>
+                    </div>
+
+                    <div class="chart-frame">
+                        <iframe class="chart-embed" src="charts/artist_sunburst.html"
+                                title="Artists and Albums" loading="lazy" scrolling="no"
+                                style="--w: 1240px; --h: 790px"></iframe>
+                    </div>
+                    <p class="chart-hint">
+                        <a href="charts/artist_sunburst.html" target="_blank" rel="noopener noreferrer">Open in a new tab ↗</a>
+                    </p>
+                </article>
+
+                <article class="chart-card">
+                    <div class="chart-text">
+                        <span class="chart-number">Color comparison</span>
+                        <h3>Sunburst Color Scales</h3>
+
+                        <p>
+                            Nine continuous color scales applied to identical sunburst charts of the same data, to compare contrast and readability when choosing a palette.
+                        </p>
+                    </div>
+
+                    <div class="chart-frame">
+                        <iframe class="chart-embed" src="charts/sunburst_color_showcase.html"
+                                title="Sunburst Color Scales" loading="lazy" scrolling="no"
+                                style="--w: 1240px; --h: 1390px"></iframe>
+                    </div>
+                    <p class="chart-hint">
+                        <a href="charts/sunburst_color_showcase.html" target="_blank" rel="noopener noreferrer">Open in a new tab ↗</a>
+                    </p>
+                </article>
+
+                <article class="chart-card">
+                    <div class="chart-text">
+                        <span class="chart-number">Treemap</span>
+                        <h3>Artists and Albums as Rectangles</h3>
+
+                        <p>
+                            The same sitewide data (all time) as nested rectangles. Click an artist to see its albums. Larger areas mean more listens.
+                        </p>
+                    </div>
+
+                    <div class="chart-frame">
+                        <iframe class="chart-embed" src="charts/artist_treemap.html"
+                                title="Artists and Albums as Rectangles" loading="lazy" scrolling="no"
+                                style="--w: 1240px; --h: 790px"></iframe>
+                    </div>
+                    <p class="chart-hint">
+                        <a href="charts/artist_treemap.html" target="_blank" rel="noopener noreferrer">Open in a new tab ↗</a>
+                    </p>
+                </article>
+
+                <article class="chart-card">
+                    <div class="chart-text">
+                        <span class="chart-number">Bubble chart</span>
+                        <h3>Catalogue Size vs. Listens</h3>
+
+                        <p>
+                            Unique albums on the x-axis, total listens on the y-axis, and bubble size showing listens for each artist’s top album. Click the legend to show or hide artists, and use the toolbar to zoom or select.
+                        </p>
+                    </div>
+
+                    <div class="chart-frame">
+                        <iframe class="chart-embed" src="charts/artist_bubble.html"
+                                title="Catalogue Size vs. Listens" loading="lazy" scrolling="no"
+                                style="--w: 1240px; --h: 790px"></iframe>
+                    </div>
+                    <p class="chart-hint">
+                        <a href="charts/artist_bubble.html" target="_blank" rel="noopener noreferrer">Open in a new tab ↗</a>
+                    </p>
+                </article>
+
+                <article class="chart-card">
+                    <div class="chart-text">
+                        <span class="chart-number">Polar chart</span>
+                        <h3>Listening by Weekday</h3>
+
+                        <p>
+                            Listening across the seven weekdays for the top artists. Segment length shows an artist’s listens for that day. Click the legend to show or hide artists, and use the toolbar to zoom or select.
+                        </p>
+                    </div>
+
+                    <div class="chart-frame">
+                        <iframe class="chart-embed" src="charts/weekday_polar.html"
+                                title="Listening by Weekday" loading="lazy" scrolling="no"
+                                style="--w: 1240px; --h: 790px"></iframe>
+                    </div>
+                    <p class="chart-hint">
+                        <a href="charts/weekday_polar.html" target="_blank" rel="noopener noreferrer">Open in a new tab ↗</a>
+                    </p>
+                </article>
+
+            </div>
+        </section>
+
+
         <section class="chart-section" id="static-charts" aria-labelledby="static-title">
             <h2 id="static-title">Static charts</h2>
 
@@ -171,17 +287,6 @@
         </section>
 
 
-        <section class="chart-section" id="interactive-charts" aria-labelledby="interactive-title">
-            <h2 id="interactive-title">Interactive charts</h2>
-
-            <div class="chart-grid">
-                <div class="placeholder">
-                    <p>Interactive Plotly charts are coming soon.</p>
-                </div>
-            </div>
-        </section>
-
-
     </main>
 
 
@@ -191,6 +296,8 @@
             <p>© Håkan Fridlund</p>
         </div>
     </footer>
+
+
 
 </body>
 </html>

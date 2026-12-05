@@ -13,7 +13,7 @@
     --warn-ink: #5c4a22;
     --warn-accent: #b7822c;
     --radius: 14px;
-    --maxw: 1200px;
+    --maxw: 1320px;
 }
 
 * {
@@ -205,6 +205,12 @@ main {
     border-bottom: 2px solid var(--line);
 }
 
+.section-note {
+    max-width: 68ch;
+    color: var(--muted);
+    margin: -20px 0 40px;
+}
+
 .placeholder {
     background: var(--surface);
     border: 2px dashed var(--line);
@@ -266,11 +272,24 @@ main {
     box-shadow: 0 10px 32px rgba(20, 40, 58, 0.14);
 }
 
+.chart-embed {
+    display: block;
+    width: min(100%, var(--w, 100%));
+    height: var(--h, 700px);
+    border: 0;
+    border-radius: 6px;
+}
+
 .chart-frame img {
     display: block;
     width: 100%;
     height: auto;
     border-radius: 6px;
+}
+
+.chart-hint a {
+    color: var(--accent);
+    font-weight: 600;
 }
 
 .chart-hint {
