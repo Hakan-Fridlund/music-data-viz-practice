@@ -4,7 +4,6 @@ loading api and plotting functions.
 """
 
 import os
-import trace
 import pandas as pd
 import requests
 import seaborn as sns
@@ -18,7 +17,7 @@ from matplotlib.ticker import FuncFormatter, LogLocator, NullLocator
 from matplotlib.transforms import offset_copy
 from matplotlib.colors import LogNorm, Normalize
 from plotly.subplots import make_subplots
-from plotly.colors import sample_colorscale
+
 
 
 BASE_URL = "https://api.listenbrainz.org/1/stats/sitewide"
