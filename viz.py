@@ -50,14 +50,11 @@ PALETTES: dict[str, list[str]] = {'okabe_ito': okabe_ito,
 # To set histogram figsizes, recommended on histplots for better bellshapes
 HIST_FIGSIZE = (6.5, 5.5)
 
-sns.set_theme(
-    style='whitegrid',
-    font='DejaVu Sans'
-)
 #====Global settings ========IMPORTANT========================================================================
 # SEABORN - For these diagram types (see below) saturation needs to be manually set to 1 (since standard=0.75)
 # sns.barplot() /sns.countplot() / sns.boxplot() / sns.violinplot()	/ sns.boxenplot()
 #=============================================================================================================
+sns.set_theme(style='whitegrid', font='DejaVu Sans')
 
 plt.rcParams['figure.facecolor'] = 'white'
 plt.rcParams['axes.facecolor'] = 'white'
@@ -107,14 +104,24 @@ plt.rcParams['savefig.bbox'] = 'tight'
 plt.rcParams['savefig.facecolor'] = 'white'
 
 
-pio.templates["project"] = go.layout.Template(layout=dict(font=dict(family="DejaVu Sans",size=11,color="#222222"),
-        title=dict(font=dict(size=14,weight='bold'),x=0.5),
-        paper_bgcolor="white",plot_bgcolor="white",
-        margin=dict(t=70, l=60, r=60, b=55),xaxis=dict(title=dict(font=dict(size=11)),tickfont=dict(size=10)),
-        yaxis=dict(title=dict(font=dict(size=11)),tickfont=dict(size=10)),
-        legend=dict(font=dict(size=10),title=dict(font=dict(size=11)))))
+# ===== Plotly: global settings ==================
+PLOTLY_WIDTH = 1200
+PLOTLY_HEIGHT = 750
+PLOTLY_FONT = "DejaVu Sans, Verdana, Arial, sans-serif"
 
-pio.templates.default = "project"
+px.defaults.width = PLOTLY_WIDTH
+px.defaults.height = PLOTLY_HEIGHT
+
+pio.templates["project"] = go.layout.Template(layout=dict(
+    font=dict(family=PLOTLY_FONT, size=11, color="#222222"),
+    title=dict(font=dict(size=16, weight="bold"), x=0.5),
+    paper_bgcolor="white", plot_bgcolor="white",
+    margin=dict(t=70, l=60, r=60, b=55),
+    xaxis=dict(title=dict(font=dict(size=11)), tickfont=dict(size=10)),
+    yaxis=dict(title=dict(font=dict(size=11)), tickfont=dict(size=10)),
+    legend=dict(font=dict(size=10), title=dict(font=dict(size=11)))))
+
+pio.templates.default = "simple_white+project"
 
 
 
@@ -215,7 +222,7 @@ def prepare_artist_3d():
     return artist_3d.sort_values("total_listens", ascending=False)
 
 
-#==================plotting functions=========================================================================================
+#================== plotting helper functions ====================================================================================
 def _spread(y, gap, lo, hi):
     """ helper function to move label positions (pixels) as little as possible so that neighbours
     are at least `gap` apart, and keep them between lo and hi."""
@@ -660,49 +667,22 @@ def plot_artist_3d(artist_3d, log_scale=True, save_path=None):
     colors = _get_colors(len(artist_3d), "glasbey_20")
     color_map = dict(zip(artist_3d["artist_name"], colors))
 
-    fig = px.scatter_3d(
-        artist_3d,
-        x="total_listens",
-        y="weekday_std",
-        z="peak_weekday_listens",
-        color="artist_name",
-        color_discrete_map=color_map,
-        hover_name="artist_name",
-        hover_data={
-            "total_listens": ":,.0f",
-            "weekday_std": ":,.1f",
-            "peak_weekday_listens": ":,.0f"
-        },
-        log_x=log_scale,
-        log_y=log_scale,
-        log_z=log_scale,
-        title="Artist Listening Patterns",
-        width=1200,
-        height=800
-    )
+    fig = px.scatter_3d(artist_3d, x="total_listens", y="weekday_std", z="peak_weekday_listens",
+        color="artist_name", color_discrete_map=color_map, hover_name="artist_name",
+        hover_data={"total_listens": ":,.0f", "weekday_std": ":,.1f", "peak_weekday_listens": ":,.0f"},
+        log_x=log_scale, log_y=log_scale, log_z=log_scale,
+        title="Artist Listening Patterns", width=1200, height=800)
 
-    fig.update_layout(
-        template="simple_white",
+    fig.update_layout(template="simple_white",
         font=dict(family="DejaVu Sans", size=11),
-        title=dict(
-            text="<b>Artist Listening Patterns</b>",
-            x=0.5,
-            font=dict(family="DejaVu Sans", size=16)
-        ),
+        title=dict(text="<b>Artist Listening Patterns</b>", x=0.5, font=dict(family="DejaVu Sans", size=16)),
         margin=dict(t=80, l=20, r=20, b=20),
-        legend=dict(
-            title=dict(text="Artists")
-        ),
-        scene=dict(
-            xaxis_title="Total Listens",
+        legend=dict(title=dict(text="Artists")),
+        scene=dict(xaxis_title="Total Listens",
             yaxis_title="Weekday Standard Deviation",
-            zaxis_title="Peak Weekday Listens"
-        )
-    )
+            zaxis_title="Peak Weekday Listens"))
 
-    fig.update_traces(
-        marker=dict(size=5, opacity=0.85)
-    )
+    fig.update_traces(marker=dict(size=5, opacity=0.85))
 
     if save_path:
         fig.write_html(save_path)
@@ -717,80 +697,43 @@ def plot_sunburst_color_showcase(df, color_scales=None, save_path=None):
     """Compare multiple continuous color scales using identical Sunburst charts."""
 
     if color_scales is None:
-        color_scales = [
-            "PuBu",
-            "Algae",
-            "Pinkyl",
-            "Cividis",
-            "Purpor",
-            "Turbid",
-            "GnBu",
-            "Sunset",
-            "Ice"
-        ]
+        color_scales = ["PuBu", "Algae", "Pinkyl", "Cividis", "Purpor", "Turbid", "GnBu", "Sunset", "Ice"]
 
     n = len(color_scales)
     n_cols = 3
     n_rows = (n + n_cols - 1) // n_cols
 
-    fig = make_subplots(
-        rows=n_rows,
-        cols=n_cols,
-        specs=[
-            [{"type": "domain"}] * n_cols
-            for _ in range(n_rows)
-        ],
-        subplot_titles=color_scales,
-        vertical_spacing=0.08,
-        horizontal_spacing=0.08
-    )
+    fig = make_subplots(rows=n_rows, cols=n_cols,
+        specs=[[{"type": "domain"}] * n_cols for _ in range(n_rows)],
+        subplot_titles=color_scales, vertical_spacing=0.08, horizontal_spacing=0.08)
 
     for i, color_scale in enumerate(color_scales):
         row = i // n_cols + 1
         col = i % n_cols + 1
 
-        sunburst = px.sunburst(
-            df,
-            path=["artist", "album"],
-            values="listen_count",
-            color="listen_count",
-            color_continuous_scale=color_scale
-        )
+        sunburst = px.sunburst(df, path=["artist", "album"],values="listen_count",
+                               color="listen_count", color_continuous_scale=color_scale)
 
         trace = sunburst.data[0]
         trace.marker.colorscale = sunburst.layout.coloraxis.colorscale
         trace.marker.coloraxis = None
         trace.marker.showscale = True
-        trace.marker.colorbar = dict(
-            title=dict(text="Listens", font=dict(size=9)),
-            thickness=8,
-            len=0.22,
-            x=col / n_cols - 0.015,
-            y=1 - (row - 0.5) / n_rows,
-            tickfont=dict(size=8)
-        )
+
+        trace.marker.colorbar = dict(title=dict(text="Listens", font=dict(size=9)),
+            thickness=8, len=0.22, x=col / n_cols - 0.015, y=1 - (row - 0.5) / n_rows,
+            tickfont=dict(size=8))
 
         trace.textinfo = "label"
         trace.hovertemplate = (
             "<b>%{label}</b><br>"
             "Listens: %{value:,}"
-            "<extra></extra>"
-        )
+            "<extra></extra>")
 
         fig.add_trace(trace, row=row, col=col)
 
-    fig.update_layout(
-        template="simple_white",
-        font=dict(family="DejaVu Sans", size=10),
-        title=dict(
-            text="<b>Sunburst Color Scheme Comparison</b>",
-            x=0.5,
-            font=dict(family="DejaVu Sans", size=16)
-        ),
-        margin=dict(t=100, l=20, r=40, b=20),
-        width=1200,
-        height=450 * n_rows
-    )
+    fig.update_layout(template="simple_white", font=dict(family="DejaVu Sans", size=10),
+        title=dict( text="<b>Sunburst Color Scheme Comparison</b>", x=0.5, font=dict(family="DejaVu Sans", size=16)),
+        margin=dict(t=100, l=20, r=40, b=20), width=1200, height=450 * n_rows)
 
     if save_path:
         fig.write_html(save_path)
