@@ -19,6 +19,9 @@ from matplotlib.colors import LogNorm, Normalize
 from plotly.subplots import make_subplots
 import country_converter as coco
 import country_converter.country_converter as coco_module
+import time
+from pathlib import Path
+import requests
 
 
 BASE_URL = "https://api.listenbrainz.org/1/stats/sitewide"
@@ -141,11 +144,12 @@ def _get(endpoint, params=None):
     return response.json()["payload"]
 
 
+
 def fetch_data(stat_range="month"):
     """Fetch sitewide ListenBrainz stats.
 
     Returns five DataFrames: listens per artist per day, top artists,
-    artist map,  top tracks, and artist activity.
+    artist map, top tracks, and artist activity.
     """
     evolution = _get("artist-evolution-activity", {"range": stat_range})
     artists = _get("artists", {"range": stat_range, "count": 1000})
@@ -154,11 +158,17 @@ def fetch_data(stat_range="month"):
     daily = pd.DataFrame(evolution["artist_evolution_activity"])
     daily.attrs["from_ts"] = evolution["from_ts"]
 
-    name_counts = (daily.groupby(["artist_mbid", "artist_name"]).size().reset_index(name="count"))
+    name_counts = (
+        daily.groupby(["artist_mbid", "artist_name"])
+        .size()
+        .reset_index(name="count")
+    )
 
-    names = (name_counts.sort_values("count", ascending=False)
+    names = (
+        name_counts.sort_values("count", ascending=False)
         .drop_duplicates("artist_mbid")
-        .set_index("artist_mbid")["artist_name"])
+        .set_index("artist_mbid")["artist_name"]
+    )
 
     # Aggregate listens per artist and day
     daily = daily.groupby(
@@ -168,9 +178,13 @@ def fetch_data(stat_range="month"):
     daily["artist_name"] = daily["artist_mbid"].map(names)
 
     top_artists = pd.DataFrame(artists["artists"])
-    top_artists = (top_artists.groupby("artist_mbid", as_index=False)
-        .agg(artist_name=("artist_name", "first"),
-            listen_count=("listen_count", "sum")))
+    top_artists = (
+        top_artists.groupby("artist_mbid", as_index=False)
+        .agg(
+            artist_name=("artist_name", "first"),
+            listen_count=("listen_count", "sum")
+        )
+    )
 
     top_artists.attrs["from_ts"] = evolution["from_ts"]
     artist_map = pd.DataFrame(artist_map["artist_map"])
@@ -182,28 +196,37 @@ def fetch_data(stat_range="month"):
 
     albums = []
 
-
     for artist in activity["artist_activity"]:
         for album in artist["albums"]:
             albums.append({
                 "artist": artist["name"],
                 "album": album["name"],
-                "listen_count": album["listen_count"]})
+                "listen_count": album["listen_count"]
+            })
 
     artist_activity = pd.DataFrame(albums)
-    artist_activity = (artist_activity.groupby(["artist", "album"], as_index=False)["listen_count"].sum())
+    artist_activity = (
+        artist_activity.groupby(
+            ["artist", "album"], as_index=False
+        )["listen_count"].sum()
+    )
 
     releases = _get("releases", {"range": stat_range, "count": 1000})
     release_stats = pd.DataFrame(releases["releases"])
 
     release_stats = release_stats.explode("artist_mbids")
 
-    release_stats = (release_stats.groupby(
-        ["artist_mbids", "artist_name", "release_mbid", "release_name"], as_index=False, dropna=False)
-    .agg(listen_count=("listen_count", "sum")))
-
+    release_stats = (
+        release_stats.groupby(
+            ["artist_mbids", "artist_name", "release_mbid", "release_name"],
+            as_index=False,
+            dropna=False
+        )
+        .agg(listen_count=("listen_count", "sum"))
+    )
 
     return daily, top_artists, artist_map, top_tracks, artist_activity, release_stats
+
 
 def prepare_artist_3d():
     """Fetch and aggregate weekly artist listening activity."""
@@ -226,18 +249,21 @@ def fetch_artist_evolution(range="all_time"):
     data = _get("artist-evolution-activity", {"range": range})
     return pd.DataFrame(data["artist_evolution_activity"])
 
-def fetch_artist_metadata(top_artists, n=20):
-    """Fetch MusicBrainz metadata for the top artists."""
 
-    artist_mbids = (top_artists.nlargest(n, "listen_count")["artist_mbid"]
-        .dropna()
-        .unique())
+def fetch_artist_metadata(artist_mbids):
+    """Fetch MusicBrainz metadata for a list of artists."""
 
-    response = requests.get("https://api.listenbrainz.org/1/metadata/artist/",
-        params={"artist_mbids": ",".join(artist_mbids)},timeout=30)
+    artist_mbids = pd.Series(artist_mbids).dropna().unique()
+
+    response = requests.get(
+        "https://api.listenbrainz.org/1/metadata/artist/",
+        params={"artist_mbids": ",".join(artist_mbids)},
+        timeout=30)
     response.raise_for_status()
 
     return pd.DataFrame(response.json())
+
+
 
 def _country_to_continent(countries):
     """Convert country names to continents."""
@@ -250,7 +276,117 @@ def _country_to_continent(countries):
 
     country_continents = country_data.set_index("name_short")["continent"]
 
+    countries = countries.replace({
+        "England": "United Kingdom"
+    })
+
     return countries.map(country_continents)
+
+
+
+
+def fetch_artist_countries(artists):
+    """Fetch and cache artist country metadata from MusicBrainz."""
+
+    cache_path = Path(__file__).resolve().parent / "artist_metadata.csv"
+
+    if cache_path.exists():
+        cache = pd.read_csv(cache_path, keep_default_na=False)
+    else:
+        cache = pd.DataFrame(columns=["artist", "country"])
+
+    cache = cache.drop_duplicates("artist", keep="last")
+
+    artists = pd.Series(artists).dropna().astype(str).unique()
+
+    missing_artists = [
+        artist for artist in artists
+        if not (
+            (cache["artist"] == artist) &
+            (cache["country"] != "")
+        ).any()
+    ]
+
+    artist_aliases = {
+        "Kanye West": "Ye"
+    }
+
+    url = "https://musicbrainz.org/ws/2/artist/"
+
+    headers = {
+        "User-Agent": (
+            "music-data-viz-practice/1.0 "
+            "(https://github.com/Hakan-Fridlund/music-data-viz-practice)"
+        )
+    }
+
+    for artist in missing_artists:
+        search_artist = artist_aliases.get(artist, artist)
+
+        for attempt in range(4):
+            response = requests.get(
+                url,
+                params={
+                    "query": f'artist:"{search_artist}"',
+                    "fmt": "json",
+                    "limit": 10
+                },
+                headers=headers,
+                timeout=30
+            )
+
+            if response.status_code in (429, 500, 502, 503, 504):
+                if attempt == 3:
+                    response.raise_for_status()
+
+                retry_after = response.headers.get("Retry-After")
+
+                if retry_after and retry_after.isdigit():
+                    delay = int(retry_after)
+                else:
+                    delay = 2 ** (attempt + 1)
+
+                time.sleep(max(delay, 1.1))
+                continue
+
+            response.raise_for_status()
+            break
+
+        results = response.json()["artists"]
+
+        matches = [
+            result for result in results
+            if result["name"].casefold() == search_artist.casefold()
+        ]
+
+        country = ""
+
+        if matches:
+            matches.sort(
+                key=lambda result: result.get("score", 0),
+                reverse=True
+            )
+
+            area = matches[0].get("area") or {}
+            country = area.get("name", "")
+
+        new_row = pd.DataFrame([{
+            "artist": artist,
+            "country": country
+        }])
+
+        cache = cache[cache["artist"] != artist]
+        cache = pd.concat([cache, new_row], ignore_index=True)
+        cache.to_csv(cache_path, index=False)
+
+        time.sleep(1.1)
+
+    result = cache[cache["artist"].isin(artists)].copy()
+    result["country"] = result["country"].replace("", pd.NA)
+
+    return result
+
+
 
 
 #================== plotting helper functions ====================================================================================
@@ -515,27 +651,22 @@ def plot_world_map(artist_map, top_n=10, cmap="YlOrBr", log_scale=True, save_pat
 #=================== interactive plotting functions / Plotly =================================================
 
 
-def plot_artist_treemap(
-    df,
-    artist_metadata,
-    color_scale="YlOrBr",
-    save_path=None
-):
+
+def plot_artist_treemap(df, color_scale="YlOrBr", save_path=None):
     """Create a treemap of artist listening activity by continent, country and album."""
 
-    metadata = artist_metadata[["name", "area"]].copy()
+    df = df.copy()
 
-    # Correct the one city-level area in the top 20.
-    metadata.loc[metadata["name"] == "glass beach", "area"] = "United States"
+    artist_metadata = fetch_artist_countries(df["artist"])
 
-    metadata = metadata.rename(columns={
-        "name": "artist",
-        "area": "country"
-    })
+    df = df.merge(artist_metadata, on="artist", how="left")
 
-    df = df.merge(metadata, on="artist", how="inner")
+    df["country"] = df["country"].replace({
+        "England": "United Kingdom"
+    }).fillna("Unknown")
 
     df["continent"] = _country_to_continent(df["country"])
+    df["continent"] = df["continent"].fillna("Unknown")
 
     fig = px.treemap(
         df,
