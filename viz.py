@@ -145,6 +145,7 @@ def _get(endpoint, params=None):
 
 
 
+
 def fetch_data(stat_range="month"):
     """Fetch sitewide ListenBrainz stats.
 
@@ -175,6 +176,7 @@ def fetch_data(stat_range="month"):
         ["artist_mbid", "time_unit"], as_index=False
     ).agg(listen_count=("listen_count", "sum"))
 
+    daily["time_unit"] = daily["time_unit"].astype(int)
     daily["artist_name"] = daily["artist_mbid"].map(names)
 
     top_artists = pd.DataFrame(artists["artists"])
@@ -226,6 +228,7 @@ def fetch_data(stat_range="month"):
     )
 
     return daily, top_artists, artist_map, top_tracks, artist_activity, release_stats
+
 
 
 def prepare_artist_3d():
@@ -1193,13 +1196,10 @@ def plot_line_interactive(df, n=20, colormap=None, log_scale=False, save_path=No
 
     fig.update_traces(
         marker=dict(size=4),
-        hovertemplate=(
-            "<b>%{fullData.name}</b><br>"
-            "Date: %{x|%Y-%m-%d}<br>"
-            "Listens: %{y:,}"
-            "<extra></extra>"
-        )
-    )
+        hovertemplate=("<b>%{fullData.name}</b><br>"
+        "Day of month: %{x}<br>"
+        "Listens: %{y:,}"
+        "<extra></extra>"))
 
     fig.update_layout(
         width=1200,
@@ -1208,7 +1208,9 @@ def plot_line_interactive(df, n=20, colormap=None, log_scale=False, save_path=No
         yaxis_title="Daily Listens",
         legend_title="Artist (total listens)",
         legend_traceorder="normal",
-        hovermode="closest"
+        hovermode="closest",
+        legend=dict(font=dict(size=13)
+)
     )
 
     if save_path:
