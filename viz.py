@@ -17,7 +17,8 @@ from matplotlib.ticker import FuncFormatter, LogLocator, NullLocator
 from matplotlib.transforms import offset_copy
 from matplotlib.colors import LogNorm, Normalize
 from plotly.subplots import make_subplots
-
+import country_converter as coco
+import country_converter.country_converter as coco_module
 
 
 BASE_URL = "https://api.listenbrainz.org/1/stats/sitewide"
@@ -219,6 +220,37 @@ def prepare_artist_3d():
     }).reset_index()
 
     return artist_3d.sort_values("total_listens", ascending=False)
+
+def fetch_artist_evolution(range="all_time"):
+    """Fetch artist listening activity over time."""
+    data = _get("artist-evolution-activity", {"range": range})
+    return pd.DataFrame(data["artist_evolution_activity"])
+
+def fetch_artist_metadata(top_artists, n=20):
+    """Fetch MusicBrainz metadata for the top artists."""
+
+    artist_mbids = (top_artists.nlargest(n, "listen_count")["artist_mbid"]
+        .dropna()
+        .unique())
+
+    response = requests.get("https://api.listenbrainz.org/1/metadata/artist/",
+        params={"artist_mbids": ",".join(artist_mbids)},timeout=30)
+    response.raise_for_status()
+
+    return pd.DataFrame(response.json())
+
+def _country_to_continent(countries):
+    """Convert country names to continents."""
+
+    country_data = pd.read_csv(
+        coco_module.COUNTRY_DATA_FILE,
+        sep="\t",
+        keep_default_na=False
+    )
+
+    country_continents = country_data.set_index("name_short")["continent"]
+
+    return countries.map(country_continents)
 
 
 #================== plotting helper functions ====================================================================================
@@ -482,19 +514,55 @@ def plot_world_map(artist_map, top_n=10, cmap="YlOrBr", log_scale=True, save_pat
 
 #=================== interactive plotting functions / Plotly =================================================
 
-def plot_artist_treemap(df, color_scale="YlOrBr", save_path=None):
-    """Create a treemap of sitewide artist and album listening activity."""
 
-    fig = px.treemap(df, path=["artist", "album"], values="listen_count", color="listen_count",
-        color_continuous_scale=color_scale, title="Sitewide Artist and Album Activity (All Time)")
+def plot_artist_treemap(
+    df,
+    artist_metadata,
+    color_scale="YlOrBr",
+    save_path=None
+):
+    """Create a treemap of artist listening activity by continent, country and album."""
 
-    fig.update_traces(marker=dict(line=dict(color="white", width=2)), textinfo="label",
-            hovertemplate=(
+    metadata = artist_metadata[["name", "area"]].copy()
+
+    # Correct the one city-level area in the top 20.
+    metadata.loc[metadata["name"] == "glass beach", "area"] = "United States"
+
+    metadata = metadata.rename(columns={
+        "name": "artist",
+        "area": "country"
+    })
+
+    df = df.merge(metadata, on="artist", how="inner")
+
+    df["continent"] = _country_to_continent(df["country"])
+
+    fig = px.treemap(
+        df,
+        path=["continent", "country", "artist", "album"],
+        values="listen_count",
+        color="listen_count",
+        color_continuous_scale=color_scale,
+        title="Sitewide Artist and Album Activity by Continent"
+    )
+
+    fig.update_traces(
+        marker=dict(line=dict(color="white", width=2)),
+        textinfo="label",
+        hovertemplate=(
             "<b>%{label}</b><br>"
             "Listens: %{value:,}"
-            "<extra></extra>"))
+            "<extra></extra>"
+        )
+    )
 
-    fig.update_coloraxes(colorbar=dict(title="Listen count", thickness=15, len=0.75))
+    fig.update_coloraxes(
+        colorbar=dict(
+            title="Listen count",
+            thickness=15,
+            len=0.75
+        )
+    )
 
     fig.update_layout(width=1200, height=750)
 
@@ -502,6 +570,7 @@ def plot_artist_treemap(df, color_scale="YlOrBr", save_path=None):
         fig.write_html(save_path)
 
     fig.show()
+
 
 
 
@@ -663,7 +732,7 @@ def plot_weekday_polar(weekly_activity, n=20, colormap=None, save_path=None):
 def plot_artist_3d(artist_3d, log_scale=True, save_path=None):
     """Interactive 3D scatter plot of artist listening patterns."""
 
-    colors = _get_colors(len(artist_3d), "glasbey_20")
+    colors = _get_colors(len(artist_3d))
     color_map = dict(zip(artist_3d["artist_name"], colors))
 
     fig = px.scatter_3d(artist_3d, x="total_listens", y="weekday_std", z="peak_weekday_listens",
@@ -733,10 +802,286 @@ def plot_sunburst_color_showcase(df, color_scales=None, save_path=None):
     fig.update_layout(template="simple_white", font=dict(family="DejaVu Sans", size=10),
         title=dict( text="<b>Sunburst Color Scheme Comparison</b>", x=0.5, font=dict(family="DejaVu Sans", size=16)),
         margin=dict(t=100, l=20, r=40, b=20), width=1200, height=450 * n_rows)
+    
+    if save_path:
+        fig.write_html(save_path)
+
+    fig.show()
+
+
+def plot_world_map_interactive(artist_map, top_n=15, color_scale="YlOrBr", save_path=None):
+    """Create an interactive choropleth map of the top listening countries."""
+
+    df = artist_map.nlargest(top_n, "listen_count").copy()
+    df["log_listens"] = np.log10(df["listen_count"])
+
+    fig = px.choropleth(df, locations="country", locationmode="ISO-3", color="log_listens",
+        hover_name="country", hover_data={"listen_count": ":,", "log_listens": False, "country": False},
+        color_continuous_scale=color_scale, labels={"log_listens": "Log10 listens", "listen_count": "Listens"},
+        title=f"Top {top_n} Countries by Listen Count", projection="orthographic")
+
+    fig.update_geos(projection_type="orthographic", showland=True, landcolor="lightgray", showcountries=True,
+        domain=dict(x=[0, 0.73], y=[0, 1]))
+
+    fig.add_trace(go.Table(domain=dict(x=[0.76, 1], y=[0, 1]),
+        header=dict(values=["Country", "Listens"],align="left"),
+        cells=dict(values=[df["country"],df["listen_count"].map("{:,}".format)],align="left")))
+
+    fig.update_layout(coloraxis_colorbar=dict(title=dict(text="Listen count", side="right"),
+            tickvals=np.log10([100, 1000, 10000, 100000, 1000000]),ticktext=["100", "1k", "10k", "100k", "1M"]),
+        dragmode="pan")
+
+    fig.update_layout(coloraxis_colorbar_title="listens (logarithmic scale)")
 
     if save_path:
         fig.write_html(save_path)
 
     fig.show()
 
+
+
+def plot_artist_evolution_3d(evolution, n=20, colormap=None, save_path=None):
+    """Create an interactive 3D line plot of artist listening activity over time."""
+
+    df = evolution.copy()
+
+    top_artists = (
+        df.groupby("artist_name")["listen_count"]
+        .sum()
+        .nlargest(n)
+        .index.tolist()
+    )
+
+    df = df[df["artist_name"].isin(top_artists)].copy()
+    df["time_unit"] = pd.to_numeric(df["time_unit"])
+
+    artist_positions = {artist: i for i, artist in enumerate(top_artists)}
+    df["artist_position"] = df["artist_name"].map(artist_positions)
+
+    df = df.sort_values(["artist_name", "time_unit"])
+
+    colors = _get_colors(len(top_artists), colormap)
+    color_map = dict(zip(top_artists, colors))
+
+    fig = px.line_3d(
+        df,
+        x="time_unit",
+        y="artist_position",
+        z="listen_count",
+        color="artist_name",
+        color_discrete_map=color_map,
+        category_orders={"artist_name": top_artists},
+        line_group="artist_name",
+        markers=True,
+        hover_name="artist_name",
+        hover_data={"artist_position": False},
+        labels={
+            "time_unit": "Year",
+            "artist_position": "Artist",
+            "listen_count": "Listen count"
+        },
+        title=f"Artist Listening Evolution – Top {n}"
+    )
+
+    fig.update_layout(
+        scene=dict(
+        xaxis_title="Year",
+        yaxis=dict(
+            title="Artist",
+            tickmode="array",
+            tickvals=list(range(len(top_artists))),
+            ticktext=top_artists
+        ),
+        zaxis=dict(
+            title="Listen count",
+            type="log"
+        )
+    )
+)
+
+    fig.update_traces(marker=dict(size=3, symbol="circle"))
+
+    if save_path:
+        fig.write_html(save_path)
+
+    fig.show()
+
+
+
+
+
+
+def plot_artist_bubble_animated(evolution, n=20, colormap=None, save_path=None):
+    """Create an animated bubble chart comparing consecutive years."""
+
+    df = evolution.copy()
+
+    top_artists = (
+        df.groupby("artist_name")["listen_count"]
+        .sum()
+        .nlargest(n)
+        .index.tolist()
+    )
+
+    df = df[df["artist_name"].isin(top_artists)].copy()
+    df["time_unit"] = pd.to_numeric(df["time_unit"])
+    df = df[df["time_unit"].between(2017, 2026)].copy()
+
+    years = sorted(df["time_unit"].unique())
+
+    complete_index = pd.MultiIndex.from_product(
+        [years, top_artists],
+        names=["time_unit", "artist_name"]
+    )
+
+    df = (
+        df.set_index(["time_unit", "artist_name"])
+        .reindex(complete_index)
+        .reset_index()
+    )
+
+    df["listen_count"] = df["listen_count"].fillna(1)
+
+    df["previous_listen_count"] = (
+        df.groupby("artist_name")["listen_count"].shift(1)
+    )
+
+    df = df[df["time_unit"].between(2018, 2026)].copy()
+
+    df["previous_log"] = np.log1p(df["previous_listen_count"])
+    df["current_log"] = np.log1p(df["listen_count"])
+    df["bubble_size"] = np.log1p(df["listen_count"])
+
+    colors = _get_colors(len(top_artists), colormap)
+    color_map = dict(zip(top_artists, colors))
+
+    max_value = max(
+        df["previous_log"].max(),
+        df["current_log"].max()
+    )
+
+    tick_values = np.log1p(
+        [0, 100, 1000, 10000, 100000, 1000000, 10000000, 100000000]
+    )
+
+    tick_labels = [
+        "0", "100", "1k", "10k", "100k",
+        "1M", "10M", "100M"
+    ]
+
+    fig = px.scatter(
+        df,
+        x="previous_log",
+        y="current_log",
+        size="bubble_size",
+        color="artist_name",
+        animation_frame="time_unit",
+        animation_group="artist_name",
+        color_discrete_map=color_map,
+        category_orders={
+            "artist_name": top_artists,
+            "time_unit": list(range(2018, 2027))
+        },
+        hover_name="artist_name",
+        hover_data={
+            "previous_listen_count": ":,",
+            "listen_count": ":,",
+            "previous_log": False,
+            "current_log": False,
+            "bubble_size": False
+        },
+        size_max=45,
+        labels={
+            "previous_log": "Previous year listens",
+            "current_log": "Current year listens",
+            "artist_name": "Artist",
+            "time_unit": "Year"
+        },
+        title=f"Artist Listening Activity – Year-to-Year Comparison (Top {n})"
+    )
+
+    fig.update_traces(marker=dict(sizemin=4))
+
+    fig.update_layout(
+        xaxis=dict(
+            title="Previous year listens",
+            range=[0, max_value * 1.05],
+            tickvals=tick_values,
+            ticktext=tick_labels
+        ),
+        yaxis=dict(
+            title="Current year listens",
+            range=[0, max_value * 1.05],
+            tickvals=tick_values,
+            ticktext=tick_labels
+        )
+    )
+
+    if save_path:
+        fig.write_html(save_path)
+
+    fig.show()
+
+
+
+
+def plot_line_interactive(df, n=20, colormap=None, log_scale=False, save_path=None):
+    """Create an interactive line chart of daily listens for the top artists."""
+
+    artist_totals = (
+        df.groupby("artist_name")["listen_count"]
+        .sum()
+        .sort_values(ascending=False)
+        .head(n)
+    )
+
+    artist_order = artist_totals.index.tolist()
+    colors = _get_colors(len(artist_order), colormap)
+
+    data = df[df["artist_name"].isin(artist_order)].copy()
+    data["artist_label"] = data["artist_name"].map(
+        lambda name: f"{name} ({artist_totals[name]:,})"
+    )
+
+    artist_labels = [
+    f"{name} ({artist_totals[name]:,})"
+    for name in artist_order
+]
+
+    fig = px.line(
+        data,
+        x="time_unit",
+        y="listen_count",
+        color="artist_label",
+        color_discrete_sequence=colors,
+        category_orders={"artist_label": artist_labels},
+        markers=True,
+        log_y=log_scale,
+        title=f"Daily Listens for Top {len(artist_order)} Artists"
+    )
+
+    fig.update_traces(
+        marker=dict(size=4),
+        hovertemplate=(
+            "<b>%{fullData.name}</b><br>"
+            "Date: %{x|%Y-%m-%d}<br>"
+            "Listens: %{y:,}"
+            "<extra></extra>"
+        )
+    )
+
+    fig.update_layout(
+        width=1200,
+        height=750,
+        xaxis_title="Date",
+        yaxis_title="Daily Listens",
+        legend_title="Artist (total listens)",
+        legend_traceorder="normal",
+        hovermode="closest"
+    )
+
+    if save_path:
+        fig.write_html(save_path)
+
+    fig.show()
 

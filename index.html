@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=20261206">
 </head>
 
 <body>
@@ -119,6 +119,26 @@
 
                 <article class="chart-card">
                     <div class="chart-text">
+                        <span class="chart-number">Globe</span>
+                        <h3>Interactive World Map</h3>
+
+                        <p>
+                            An orthographic globe showing listening activity across the world. Countries are shaded on a logarithmic color scale, and the top countries are listed with their exact listen counts. Drag to rotate, scroll to zoom and double-click to reset the view.
+                        </p>
+                    </div>
+
+                    <div class="chart-frame">
+                        <div class="embed-box"><iframe class="chart-embed" src="charts/world_map_interactive.html"
+                                title="Interactive World Map" loading="lazy" scrolling="no"
+                                style="--w: 1240px; --h: 790px"></iframe></div>
+                    </div>
+                    <p class="chart-hint">
+                        <a href="charts/world_map_interactive.html" target="_blank" rel="noopener noreferrer">Open in a new tab ↗</a>
+                    </p>
+                </article>
+
+                <article class="chart-card">
+                    <div class="chart-text">
                         <span class="chart-number">Sunburst</span>
                         <h3>Artists and Albums</h3>
 
@@ -128,9 +148,9 @@
                     </div>
 
                     <div class="chart-frame">
-                        <iframe class="chart-embed" src="charts/artist_sunburst.html"
+                        <div class="embed-box"><iframe class="chart-embed" src="charts/artist_sunburst.html"
                                 title="Artists and Albums" loading="lazy" scrolling="no"
-                                style="--w: 1240px; --h: 790px"></iframe>
+                                style="--w: 1240px; --h: 790px"></iframe></div>
                     </div>
                     <p class="chart-hint">
                         <a href="charts/artist_sunburst.html" target="_blank" rel="noopener noreferrer">Open in a new tab ↗</a>
@@ -148,12 +168,33 @@
                     </div>
 
                     <div class="chart-frame">
-                        <iframe class="chart-embed" src="charts/sunburst_color_showcase.html"
+                        <div class="embed-box"><iframe class="chart-embed" src="charts/sunburst_color_showcase.html"
                                 title="Sunburst Color Scales" loading="lazy" scrolling="no"
-                                style="--w: 1240px; --h: 1390px"></iframe>
+                                style="--w: 1240px; --h: 1390px"></iframe></div>
                     </div>
                     <p class="chart-hint">
                         <a href="charts/sunburst_color_showcase.html" target="_blank" rel="noopener noreferrer">Open in a new tab ↗</a>
+                    </p>
+                </article>
+
+                <article class="chart-card">
+                    <div class="chart-text">
+                        <span class="chart-number">Line chart</span>
+                        <h3>Interactive Daily Artist Listens</h3>
+
+                        <p>
+                            Daily listens for the top 20 artists, ranked by total listens, with each artist’s total in the legend. Hover a point to see the artist, date and listen count.
+                        </p>
+                        <p class="chart-tip"><strong>Tip:</strong> If large differences between artists make the chart hard to read, click an artist in the legend to hide that line and get a clearer view of the rest.</p>
+                    </div>
+
+                    <div class="chart-frame">
+                        <div class="embed-box"><iframe class="chart-embed" src="charts/daily_listens_interactive.html"
+                                title="Interactive Daily Artist Listens" loading="lazy" scrolling="no"
+                                style="--w: 1240px; --h: 790px"></iframe></div>
+                    </div>
+                    <p class="chart-hint">
+                        <a href="charts/daily_listens_interactive.html" target="_blank" rel="noopener noreferrer">Open in a new tab ↗</a>
                     </p>
                 </article>
 
@@ -168,9 +209,9 @@
                     </div>
 
                     <div class="chart-frame">
-                        <iframe class="chart-embed" src="charts/artist_treemap.html"
+                        <div class="embed-box"><iframe class="chart-embed" src="charts/artist_treemap.html"
                                 title="Artists and Albums as Rectangles" loading="lazy" scrolling="no"
-                                style="--w: 1240px; --h: 790px"></iframe>
+                                style="--w: 1240px; --h: 790px"></iframe></div>
                     </div>
                     <p class="chart-hint">
                         <a href="charts/artist_treemap.html" target="_blank" rel="noopener noreferrer">Open in a new tab ↗</a>
@@ -179,21 +220,22 @@
 
                 <article class="chart-card">
                     <div class="chart-text">
-                        <span class="chart-number">Bubble chart</span>
-                        <h3>Catalogue Size vs. Listens</h3>
+                        <span class="chart-number">Animated bubble chart</span>
+                        <h3>Animated Artist Listening Activity</h3>
 
                         <p>
-                            Unique albums on the x-axis, total listens on the y-axis, and bubble size showing listens for each artist’s top album. Click the legend to show or hide artists, and use the toolbar to zoom or select.
+                            Compares each artist’s listens between consecutive years, 2018–2026. The x-axis is the previous year’s listens, the y-axis the current year’s, and bubble size the current year’s, all on logarithmic scales. Artists moving up and to the right gained listens; down and to the left means a decline.
                         </p>
+                        <p class="chart-tip"><strong>Press play</strong> to watch the changes year by year.</p>
                     </div>
 
                     <div class="chart-frame">
-                        <iframe class="chart-embed" src="charts/artist_bubble.html"
-                                title="Catalogue Size vs. Listens" loading="lazy" scrolling="no"
-                                style="--w: 1240px; --h: 790px"></iframe>
+                        <div class="embed-box"><iframe class="chart-embed" src="charts/artist_bubble_animated.html"
+                                title="Animated Artist Listening Activity" loading="lazy" scrolling="no"
+                                style="--w: 1240px; --h: 790px"></iframe></div>
                     </div>
                     <p class="chart-hint">
-                        <a href="charts/artist_bubble.html" target="_blank" rel="noopener noreferrer">Open in a new tab ↗</a>
+                        <a href="charts/artist_bubble_animated.html" target="_blank" rel="noopener noreferrer">Open in a new tab ↗</a>
                     </p>
                 </article>
 
@@ -208,9 +250,9 @@
                     </div>
 
                     <div class="chart-frame">
-                        <iframe class="chart-embed" src="charts/weekday_polar.html"
+                        <div class="embed-box"><iframe class="chart-embed" src="charts/weekday_polar.html"
                                 title="Listening by Weekday" loading="lazy" scrolling="no"
-                                style="--w: 1240px; --h: 790px"></iframe>
+                                style="--w: 1240px; --h: 790px"></iframe></div>
                     </div>
                     <p class="chart-hint">
                         <a href="charts/weekday_polar.html" target="_blank" rel="noopener noreferrer">Open in a new tab ↗</a>
@@ -251,7 +293,7 @@
                     <h3>Daily Listening Activity</h3>
 
                     <p>
-                        Daily listens for the top 10 artists during the current month. A logarithmic scale helps reveal differences between artists with widely varying listen counts.
+                        Daily listens for the top 10 artists during the current month. A logarithmic scale helps reveal differences between artists with widely varying listen counts. Labels at the line ends are placed by a custom direct-labeling function that uses isotonic regression to keep overlapping labels apart.
                     </p>
                 </div>
 
@@ -298,6 +340,31 @@
     </footer>
 
 
+
+
+    <script>
+        // Skalar ned de fasta Plotly-diagrammen så att hela diagrammet syns när fönstret är smalare.
+        (function () {
+            var boxes = document.querySelectorAll(".embed-box");
+            function fit() {
+                boxes.forEach(function (box) {
+                    var f = box.querySelector("iframe");
+                    var w = parseFloat(f.style.getPropertyValue("--w"));
+                    var h = parseFloat(f.style.getPropertyValue("--h"));
+                    var s = Math.min(1, box.clientWidth / w);
+                    f.style.transform = "scale(" + s + ")";
+                    box.style.height = (h * s) + "px";
+                });
+            }
+            fit();
+            window.addEventListener("resize", fit);
+            window.addEventListener("load", fit);
+            if (window.ResizeObserver) {
+                var ro = new ResizeObserver(fit);
+                boxes.forEach(function (b) { ro.observe(b); });
+            }
+        })();
+    </script>
 
 </body>
 </html>

@@ -236,6 +236,16 @@ main {
     max-width: 68ch;
 }
 
+.chart-card .chart-tip {
+    margin-top: 14px;
+    padding: 10px 16px;
+    background: #e6f0f8;
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    color: var(--ink);
+    font-size: 0.95rem;
+}
+
 .chart-number {
     display: inline-block;
     font-size: 0.85rem;
@@ -272,10 +282,17 @@ main {
     box-shadow: 0 10px 32px rgba(20, 40, 58, 0.14);
 }
 
+.embed-box {
+    width: 100%;
+    overflow: hidden;
+}
+
 .chart-embed {
     display: block;
-    width: min(100%, var(--w, 100%));
+    width: var(--w, 100%);
+    max-width: none;
     height: var(--h, 700px);
+    transform-origin: 0 0;
     border: 0;
     border-radius: 6px;
 }
