@@ -31,57 +31,23 @@ def main():
 
     plot_world_map(artist_map, top_n=10, log_scale=True, save_path=CHARTS_DIR / "world_map.png")
 
-    viz.plot_artist_sunburst(
-        artist_activity,
-        color_scale="YlOrBr",
-        save_path=CHARTS_DIR / "artist_sunburst.html"
-    )
+    viz.plot_artist_sunburst(artist_activity, color_scale="YlOrBr", save_path=CHARTS_DIR / "artist_sunburst.html")
 
     color_scales = ["PuBu", "Algae", "Tealrose", "Cividis", "Magma", "Turbid", "GnBu", "Sunset", "Ice"]
 
-    viz.plot_sunburst_color_showcase(
-        artist_activity,
-        color_scales=color_scales,
-        save_path=CHARTS_DIR / "sunburst_color_showcase.html"
-    )
+    viz.plot_sunburst_color_showcase(artist_activity, color_scales=color_scales, save_path=CHARTS_DIR / "sunburst_color_showcase.html")
 
-    viz.plot_artist_treemap(
-        artist_activity,
-        color_scale="PuBu",
-        save_path=CHARTS_DIR / "artist_treemap.html"
-    )
+    viz.plot_artist_treemap(artist_activity, color_scale="PuBu", save_path=CHARTS_DIR / "artist_treemap.html")
 
-    viz.plot_artist_bubble(
-        artist_activity,
-        n=20,
-        save_path=CHARTS_DIR / "artist_bubble.html"
-    )
+    viz.plot_artist_bubble(artist_activity, n=20, save_path=CHARTS_DIR / "artist_bubble.html")
 
-    viz.plot_weekday_polar(
-        weekly_activity,
-        n=20,
-        save_path=CHARTS_DIR / "weekday_polar.html"
-    )
+    viz.plot_weekday_polar(weekly_activity, n=20, save_path=CHARTS_DIR / "weekday_polar.html")
 
-    viz.plot_world_map_interactive(
-        artist_map,
-        top_n=100,
-        color_scale="PuBu",
-        save_path=CHARTS_DIR / "world_map_interactive.html"
-    )
+    viz.plot_world_map_interactive(artist_map, top_n=100, color_scale="PuBu", save_path=CHARTS_DIR / "world_map_interactive.html")
 
-    viz.plot_artist_bubble_animated(
-        evolution,
-        n=20,
-        save_path=CHARTS_DIR / "artist_bubble_animated.html"
-    )
+    viz.plot_artist_bubble_animated(evolution, n=20, save_path=CHARTS_DIR / "artist_bubble_animated.html")
 
-    viz.plot_line_interactive(
-        daily,
-        n=15,
-        log_scale=False,
-        save_path=CHARTS_DIR / "daily_listens_interactive.html"
-    )
+    viz.plot_line_interactive(daily, n=15, log_scale=False, save_path=CHARTS_DIR / "daily_listens_interactive.html")
 
 
 if __name__ == "__main__":

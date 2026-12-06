@@ -159,34 +159,22 @@ def fetch_data(stat_range="month"):
     daily = pd.DataFrame(evolution["artist_evolution_activity"])
     daily.attrs["from_ts"] = evolution["from_ts"]
 
-    name_counts = (
-        daily.groupby(["artist_mbid", "artist_name"])
+    name_counts = (daily.groupby(["artist_mbid", "artist_name"])
         .size()
-        .reset_index(name="count")
-    )
+        .reset_index(name="count"))
 
-    names = (
-        name_counts.sort_values("count", ascending=False)
+    names = (name_counts.sort_values("count", ascending=False)
         .drop_duplicates("artist_mbid")
-        .set_index("artist_mbid")["artist_name"]
-    )
+        .set_index("artist_mbid")["artist_name"])
 
-    # Aggregate listens per artist and day
-    daily = daily.groupby(
-        ["artist_mbid", "time_unit"], as_index=False
-    ).agg(listen_count=("listen_count", "sum"))
+    daily = daily.groupby(["artist_mbid", "time_unit"], as_index=False).agg(listen_count=("listen_count", "sum"))
 
     daily["time_unit"] = daily["time_unit"].astype(int)
     daily["artist_name"] = daily["artist_mbid"].map(names)
 
     top_artists = pd.DataFrame(artists["artists"])
-    top_artists = (
-        top_artists.groupby("artist_mbid", as_index=False)
-        .agg(
-            artist_name=("artist_name", "first"),
-            listen_count=("listen_count", "sum")
-        )
-    )
+    top_artists = (top_artists.groupby("artist_mbid", as_index=False)
+        .agg(artist_name=("artist_name", "first"),listen_count=("listen_count", "sum")))
 
     top_artists.attrs["from_ts"] = evolution["from_ts"]
     artist_map = pd.DataFrame(artist_map["artist_map"])
@@ -200,18 +188,11 @@ def fetch_data(stat_range="month"):
 
     for artist in activity["artist_activity"]:
         for album in artist["albums"]:
-            albums.append({
-                "artist": artist["name"],
-                "album": album["name"],
-                "listen_count": album["listen_count"]
-            })
+            albums.append({"artist": artist["name"],
+                "album": album["name"],"listen_count": album["listen_count"]})
 
     artist_activity = pd.DataFrame(albums)
-    artist_activity = (
-        artist_activity.groupby(
-            ["artist", "album"], as_index=False
-        )["listen_count"].sum()
-    )
+    artist_activity = (artist_activity.groupby(["artist", "album"], as_index=False)["listen_count"].sum())
 
     releases = _get("releases", {"range": stat_range, "count": 1000})
     release_stats = pd.DataFrame(releases["releases"])
@@ -219,13 +200,8 @@ def fetch_data(stat_range="month"):
     release_stats = release_stats.explode("artist_mbids")
 
     release_stats = (
-        release_stats.groupby(
-            ["artist_mbids", "artist_name", "release_mbid", "release_name"],
-            as_index=False,
-            dropna=False
-        )
-        .agg(listen_count=("listen_count", "sum"))
-    )
+        release_stats.groupby(["artist_mbids", "artist_name", "release_mbid", "release_name"],
+            as_index=False, dropna=False).agg(listen_count=("listen_count", "sum")))
 
     return daily, top_artists, artist_map, top_tracks, artist_activity, release_stats
 
@@ -271,17 +247,11 @@ def fetch_artist_metadata(artist_mbids):
 def _country_to_continent(countries):
     """Convert country names to continents."""
 
-    country_data = pd.read_csv(
-        coco_module.COUNTRY_DATA_FILE,
-        sep="\t",
-        keep_default_na=False
-    )
+    country_data = pd.read_csv(coco_module.COUNTRY_DATA_FILE, sep="\t", keep_default_na=False)
 
     country_continents = country_data.set_index("name_short")["continent"]
 
-    countries = countries.replace({
-        "England": "United Kingdom"
-    })
+    countries = countries.replace({"England": "United Kingdom"})
 
     return countries.map(country_continents)
 
@@ -302,41 +272,25 @@ def fetch_artist_countries(artists):
 
     artists = pd.Series(artists).dropna().astype(str).unique()
 
-    missing_artists = [
-        artist for artist in artists
-        if not (
-            (cache["artist"] == artist) &
-            (cache["country"] != "")
-        ).any()
-    ]
+    missing_artists = [artist for artist in artists
+        if not ((cache["artist"] == artist) & (cache["country"] != "")).any()]
 
-    artist_aliases = {
-        "Kanye West": "Ye"
-    }
+    artist_aliases = {"Kanye West": "Ye"}
 
     url = "https://musicbrainz.org/ws/2/artist/"
 
-    headers = {
-        "User-Agent": (
-            "music-data-viz-practice/1.0 "
-            "(https://github.com/Hakan-Fridlund/music-data-viz-practice)"
-        )
-    }
+    headers = {"User-Agent": ("music-data-viz-practice/1.0 "
+            "(https://github.com/Hakan-Fridlund/music-data-viz-practice)")}
 
     for artist in missing_artists:
         search_artist = artist_aliases.get(artist, artist)
 
         for attempt in range(4):
-            response = requests.get(
-                url,
-                params={
-                    "query": f'artist:"{search_artist}"',
+            response = requests.get(url,
+                params={"query": f'artist:"{search_artist}"',
                     "fmt": "json",
-                    "limit": 10
-                },
-                headers=headers,
-                timeout=30
-            )
+                    "limit": 10},
+                headers=headers,timeout=30)
 
             if response.status_code in (429, 500, 502, 503, 504):
                 if attempt == 3:
@@ -357,18 +311,12 @@ def fetch_artist_countries(artists):
 
         results = response.json()["artists"]
 
-        matches = [
-            result for result in results
-            if result["name"].casefold() == search_artist.casefold()
-        ]
+        matches = [result for result in results if result["name"].casefold() == search_artist.casefold()]
 
         country = ""
 
         if matches:
-            matches.sort(
-                key=lambda result: result.get("score", 0),
-                reverse=True
-            )
+            matches.sort(key=lambda result: result.get("score", 0), reverse=True)
 
             area = matches[0].get("area") or {}
             country = area.get("name", "")
@@ -490,7 +438,7 @@ def plot_line(daily, n=10, palette=None, log=False, cumulative=False, height=9, 
     ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:,.0f}"))
     ax.set_ylabel(ylabel)
 
-    # Direct labels: artist name and total listens for the month, at the line ends
+    # Direct labels: artist name and total listens for the month at the line ends
     fig.subplots_adjust(right=0.74)
     fig.canvas.draw()
 
@@ -671,32 +619,15 @@ def plot_artist_treemap(df, color_scale="YlOrBr", save_path=None):
     df["continent"] = _country_to_continent(df["country"])
     df["continent"] = df["continent"].fillna("Unknown")
 
-    fig = px.treemap(
-        df,
-        path=["continent", "country", "artist", "album"],
-        values="listen_count",
-        color="listen_count",
-        color_continuous_scale=color_scale,
-        title="Sitewide Artist and Album Activity by Continent"
-    )
+    fig = px.treemap(df, path=["continent", "country", "artist", "album"], values="listen_count", color="listen_count",
+        color_continuous_scale=color_scale, title="Sitewide Artist and Album Activity by Continent")
 
-    fig.update_traces(
-        marker=dict(line=dict(color="white", width=2)),
-        textinfo="label",
-        hovertemplate=(
-            "<b>%{label}</b><br>"
+    fig.update_traces(marker=dict(line=dict(color="white", width=2)),textinfo="label",
+        hovertemplate=("<b>%{label}</b><br>"
             "Listens: %{value:,}"
-            "<extra></extra>"
-        )
-    )
+            "<extra></extra>"))
 
-    fig.update_coloraxes(
-        colorbar=dict(
-            title="Listen count",
-            thickness=15,
-            len=0.75
-        )
-    )
+    fig.update_coloraxes(colorbar=dict(title="Listen count", thickness=15, len=0.75))
 
     fig.update_layout(width=1200, height=750)
 
@@ -979,12 +910,10 @@ def plot_artist_evolution_3d(evolution, n=20, colormap=None, save_path=None):
 
     df = evolution.copy()
 
-    top_artists = (
-        df.groupby("artist_name")["listen_count"]
+    top_artists = (df.groupby("artist_name")["listen_count"]
         .sum()
         .nlargest(n)
-        .index.tolist()
-    )
+        .index.tolist())
 
     df = df[df["artist_name"].isin(top_artists)].copy()
     df["time_unit"] = pd.to_numeric(df["time_unit"])
@@ -997,41 +926,18 @@ def plot_artist_evolution_3d(evolution, n=20, colormap=None, save_path=None):
     colors = _get_colors(len(top_artists), colormap)
     color_map = dict(zip(top_artists, colors))
 
-    fig = px.line_3d(
-        df,
-        x="time_unit",
-        y="artist_position",
-        z="listen_count",
-        color="artist_name",
-        color_discrete_map=color_map,
-        category_orders={"artist_name": top_artists},
-        line_group="artist_name",
-        markers=True,
-        hover_name="artist_name",
-        hover_data={"artist_position": False},
-        labels={
-            "time_unit": "Year",
+    fig = px.line_3d(df, x="time_unit", y="artist_position", z="listen_count",
+        color="artist_name", color_discrete_map=color_map,
+        category_orders={"artist_name": top_artists}, line_group="artist_name",
+        markers=True, hover_name="artist_name", hover_data={"artist_position": False},
+        labels={"time_unit": "Year",
             "artist_position": "Artist",
-            "listen_count": "Listen count"
-        },
-        title=f"Artist Listening Evolution – Top {n}"
-    )
+            "listen_count": "Listen count"},
+        title=f"Artist Listening Evolution – Top {n}")
 
-    fig.update_layout(
-        scene=dict(
-        xaxis_title="Year",
-        yaxis=dict(
-            title="Artist",
-            tickmode="array",
-            tickvals=list(range(len(top_artists))),
-            ticktext=top_artists
-        ),
-        zaxis=dict(
-            title="Listen count",
-            type="log"
-        )
-    )
-)
+    fig.update_layout(scene=dict(xaxis_title="Year",
+        yaxis=dict(title="Artist",tickmode="array", tickvals=list(range(len(top_artists))),
+            ticktext=top_artists), zaxis=dict(title="Listen count", type="log")))
 
     fig.update_traces(marker=dict(size=3, symbol="circle"))
 
@@ -1050,12 +956,10 @@ def plot_artist_bubble_animated(evolution, n=20, colormap=None, save_path=None):
 
     df = evolution.copy()
 
-    top_artists = (
-        df.groupby("artist_name")["listen_count"]
+    top_artists = (df.groupby("artist_name")["listen_count"]
         .sum()
         .nlargest(n)
-        .index.tolist()
-    )
+        .index.tolist())
 
     df = df[df["artist_name"].isin(top_artists)].copy()
     df["time_unit"] = pd.to_numeric(df["time_unit"])
@@ -1063,22 +967,15 @@ def plot_artist_bubble_animated(evolution, n=20, colormap=None, save_path=None):
 
     years = sorted(df["time_unit"].unique())
 
-    complete_index = pd.MultiIndex.from_product(
-        [years, top_artists],
-        names=["time_unit", "artist_name"]
-    )
+    complete_index = pd.MultiIndex.from_product([years, top_artists], names=["time_unit", "artist_name"])
 
-    df = (
-        df.set_index(["time_unit", "artist_name"])
+    df = (df.set_index(["time_unit", "artist_name"])
         .reindex(complete_index)
-        .reset_index()
-    )
+        .reset_index())
 
     df["listen_count"] = df["listen_count"].fillna(1)
 
-    df["previous_listen_count"] = (
-        df.groupby("artist_name")["listen_count"].shift(1)
-    )
+    df["previous_listen_count"] = (df.groupby("artist_name")["listen_count"].shift(1))
 
     df = df[df["time_unit"].between(2018, 2026)].copy()
 
@@ -1089,67 +986,35 @@ def plot_artist_bubble_animated(evolution, n=20, colormap=None, save_path=None):
     colors = _get_colors(len(top_artists), colormap)
     color_map = dict(zip(top_artists, colors))
 
-    max_value = max(
-        df["previous_log"].max(),
-        df["current_log"].max()
-    )
+    max_value = max(df["previous_log"].max(), df["current_log"].max())
 
-    tick_values = np.log1p(
-        [0, 100, 1000, 10000, 100000, 1000000, 10000000, 100000000]
-    )
+    tick_values = np.log1p([0, 100, 1000, 10000, 100000, 1000000, 10000000, 100000000])
 
-    tick_labels = [
-        "0", "100", "1k", "10k", "100k",
-        "1M", "10M", "100M"
-    ]
+    tick_labels = ["0", "100", "1k", "10k", "100k", "1M", "10M", "100M"]
 
-    fig = px.scatter(
-        df,
-        x="previous_log",
-        y="current_log",
-        size="bubble_size",
-        color="artist_name",
-        animation_frame="time_unit",
-        animation_group="artist_name",
-        color_discrete_map=color_map,
-        category_orders={
-            "artist_name": top_artists,
-            "time_unit": list(range(2018, 2027))
-        },
+    fig = px.scatter(df, x="previous_log", y="current_log", size="bubble_size", color="artist_name",
+        animation_frame="time_unit", animation_group="artist_name", color_discrete_map=color_map,
+        category_orders={"artist_name": top_artists,
+            "time_unit": list(range(2018, 2027))},
         hover_name="artist_name",
-        hover_data={
-            "previous_listen_count": ":,",
+        hover_data={"previous_listen_count": ":,",
             "listen_count": ":,",
             "previous_log": False,
             "current_log": False,
-            "bubble_size": False
-        },
+            "bubble_size": False},
         size_max=45,
-        labels={
-            "previous_log": "Previous year listens",
+        labels={"previous_log": "Previous year listens",
             "current_log": "Current year listens",
             "artist_name": "Artist",
-            "time_unit": "Year"
-        },
-        title=f"Artist Listening Activity – Year-to-Year Comparison (Top {n})"
-    )
+            "time_unit": "Year"},
+        title=f"Artist Listening Activity – Year-to-Year Comparison (Top {n})")
 
     fig.update_traces(marker=dict(sizemin=4))
 
-    fig.update_layout(
-        xaxis=dict(
-            title="Previous year listens",
-            range=[0, max_value * 1.05],
-            tickvals=tick_values,
-            ticktext=tick_labels
-        ),
-        yaxis=dict(
-            title="Current year listens",
-            range=[0, max_value * 1.05],
-            tickvals=tick_values,
-            ticktext=tick_labels
-        )
-    )
+    fig.update_layout(xaxis=dict(title="Previous year listens",
+            range=[0, max_value * 1.05], tickvals=tick_values, ticktext=tick_labels),
+            yaxis=dict(title="Current year listens", range=[0, max_value * 1.05],
+            tickvals=tick_values, ticktext=tick_labels))
 
     if save_path:
         fig.write_html(save_path)
@@ -1162,56 +1027,31 @@ def plot_artist_bubble_animated(evolution, n=20, colormap=None, save_path=None):
 def plot_line_interactive(df, n=20, colormap=None, log_scale=False, save_path=None):
     """Create an interactive line chart of daily listens for the top artists."""
 
-    artist_totals = (
-        df.groupby("artist_name")["listen_count"]
-        .sum()
-        .sort_values(ascending=False)
-        .head(n)
-    )
+    artist_totals = (df.groupby("artist_name")["listen_count"]
+                .sum()
+                .sort_values(ascending=False)
+                .head(n))
 
     artist_order = artist_totals.index.tolist()
     colors = _get_colors(len(artist_order), colormap)
 
     data = df[df["artist_name"].isin(artist_order)].copy()
-    data["artist_label"] = data["artist_name"].map(
-        lambda name: f"{name} ({artist_totals[name]:,})"
-    )
+    data["artist_label"] = data["artist_name"].map(lambda name: f"{name} ({artist_totals[name]:,})")
 
-    artist_labels = [
-    f"{name} ({artist_totals[name]:,})"
-    for name in artist_order
-]
+    artist_labels = [f"{name} ({artist_totals[name]:,})" for name in artist_order]
 
-    fig = px.line(
-        data,
-        x="time_unit",
-        y="listen_count",
-        color="artist_label",
-        color_discrete_sequence=colors,
-        category_orders={"artist_label": artist_labels},
-        markers=True,
-        log_y=log_scale,
-        title=f"Daily Listens for Top {len(artist_order)} Artists"
-    )
+    fig = px.line(data, x="time_unit", y="listen_count", color="artist_label",
+        color_discrete_sequence=colors, category_orders={"artist_label": artist_labels}, markers=True,
+        log_y=log_scale, title=f"Daily Listens for Top {len(artist_order)} Artists")
 
-    fig.update_traces(
-        marker=dict(size=4),
+    fig.update_traces(marker=dict(size=4),
         hovertemplate=("<b>%{fullData.name}</b><br>"
         "Day of month: %{x}<br>"
         "Listens: %{y:,}"
         "<extra></extra>"))
 
-    fig.update_layout(
-        width=1200,
-        height=750,
-        xaxis_title="Date",
-        yaxis_title="Daily Listens",
-        legend_title="Artist (total listens)",
-        legend_traceorder="normal",
-        hovermode="closest",
-        legend=dict(font=dict(size=13)
-)
-    )
+    fig.update_layout(width=1200, height=750, xaxis_title="Date", yaxis_title="Daily Listens",
+        legend_title="Artist (total listens)", legend_traceorder="normal", hovermode="closest", legend=dict(font=dict(size=13)))
 
     if save_path:
         fig.write_html(save_path)
