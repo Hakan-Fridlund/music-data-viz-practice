@@ -37,6 +37,9 @@ glasbey_20 = ["#CC0036","#0994D4","#28540C","#600C84","#A20C60","#6660FC","#9050
               "#D86C3C", "#0000EA","#9678C0","#593500","#F6548A","#08008A","#978700","#006A9C",
               "#843C84","#D08404","#781E36","#0A8640",]
 
+# makes the palette cyclic for more than 20 colors, max is now 60
+glasbey_20 = glasbey_20 * 3
+
 MARKERS = ["o", "s", "^", "D", "v", "P", "X", "*"]
 DASHES = ["", (4, 1.5), (3, 1.25, 1.5, 1.25)]  # "" = solid line
 
