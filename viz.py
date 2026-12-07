@@ -811,9 +811,9 @@ def plot_artist_3d(artist_3d, log_scale=True, save_path=None):
         title=dict(text="<b>Artist Listening Patterns</b>", x=0.5, font=dict(family="DejaVu Sans", size=16)),
         margin=dict(t=80, l=20, r=20, b=20),
         legend=dict(title=dict(text="Artists")),
-        scene=dict(xaxis_title="Total Listens",
-            yaxis_title="Weekday Standard Deviation",
-            zaxis_title="Peak Weekday Listens"))
+        scene=dict(xaxis=dict(title="Total Listens", showgrid=True),
+                yaxis=dict(title="Weekday Standard Deviation", showgrid=True),
+                zaxis=dict(title="Peak Weekday Listens", showgrid=True)))
 
     fig.update_traces(marker=dict(size=5, opacity=0.85))
 
@@ -935,9 +935,9 @@ def plot_artist_evolution_3d(evolution, n=20, colormap=None, save_path=None):
             "listen_count": "Listen count"},
         title=f"Artist Listening Evolution – Top {n}")
 
-    fig.update_layout(scene=dict(xaxis_title="Year",
-        yaxis=dict(title="Artist",tickmode="array", tickvals=list(range(len(top_artists))),
-            ticktext=top_artists), zaxis=dict(title="Listen count", type="log")))
+    fig.update_layout(scene=dict(xaxis=dict(title="Year", showgrid=True),
+            yaxis=dict(title="Artist", tickmode="array", tickvals=list(range(len(top_artists))), ticktext=top_artists, showgrid=True),
+            zaxis=dict(title="Listen count", type="log", showgrid=True)))
 
     fig.update_traces(marker=dict(size=3, symbol="circle"))
 
@@ -1044,7 +1044,7 @@ def plot_line_interactive(df, n=20, colormap=None, log_scale=False, save_path=No
         color_discrete_sequence=colors, category_orders={"artist_label": artist_labels}, markers=True,
         log_y=log_scale, title=f"Daily Listens for Top {len(artist_order)} Artists")
 
-    fig.update_traces(marker=dict(size=4),
+    fig.update_traces(marker=dict(size=6),
         hovertemplate=("<b>%{fullData.name}</b><br>"
         "Day of month: %{x}<br>"
         "Listens: %{y:,}"
