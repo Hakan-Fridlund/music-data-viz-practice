@@ -135,9 +135,8 @@ def _get(endpoint, params=None):
     token = os.environ.get("LISTENBRAINZ_TOKEN")
     if token:
         headers["Authorization"] = f"Token {token}"
-    response = requests.get(
-        f"{BASE_URL}/{endpoint}", params=params, headers=headers, timeout=30
-    )
+    response = requests.get(f"{BASE_URL}/{endpoint}", params=params, headers=headers, timeout=60)
+
     response.raise_for_status()
     if response.status_code == 204:
         raise RuntimeError(f"No data for {endpoint} (204): stats not calculated")
@@ -485,8 +484,8 @@ def plot_line(daily, n=10, palette=None, log=False, cumulative=False, height=9, 
 
     if save_path:
         fig.savefig(save_path, dpi=120, bbox_inches="tight")
-
-    plt.show()
+    else:        
+        plt.show()
 
 
 
@@ -522,8 +521,8 @@ def plot_barh(top_artists, n=10, palette=None, height=7, save_path=None):
 
     if save_path:
         fig.savefig(save_path, dpi=120, bbox_inches="tight")
-
-    plt.show()
+    else:        
+        plt.show()
 
 
 def _fetch_world():
@@ -596,8 +595,8 @@ def plot_world_map(artist_map, top_n=10, cmap="YlOrBr", log_scale=True, save_pat
 
     if save_path:
         fig.savefig(save_path, dpi=120, bbox_inches="tight")
-
-    plt.show()
+    else:        
+        plt.show()
 
 #=================== interactive plotting functions / Plotly =================================================
 
@@ -632,9 +631,9 @@ def plot_artist_treemap(df, color_scale="YlOrBr", save_path=None):
     fig.update_layout(width=1200, height=750)
 
     if save_path:
-        fig.write_html(save_path)
-
-    fig.show()
+        fig.savefig(save_path, dpi=120, bbox_inches="tight")
+    else:        
+        plt.show()
 
 
 
@@ -657,9 +656,9 @@ def plot_artist_sunburst(df, color_scale="YlOrBr", save_path=None):
     fig.update_coloraxes(colorbar=dict(title="Listen count", thickness=15, len=0.75))
 
     if save_path:
-        fig.write_html(save_path)
-
-    fig.show()
+        fig.savefig(save_path, dpi=120, bbox_inches="tight")
+    else:        
+        plt.show()
 
 
 
@@ -701,9 +700,9 @@ def plot_artist_sankey(df, colormap=glasbey_20, save_path=None):
         font=dict(family="DejaVu Sans", size=11), width=1200, height=750, margin=dict(t=70, l=10, r=10, b=10))
 
     if save_path:
-        fig.write_html(save_path)
-
-    fig.show()
+        fig.savefig(save_path, dpi=120, bbox_inches="tight")
+    else:        
+        plt.show()
 
 
 
@@ -737,9 +736,9 @@ def plot_artist_bubble(artist_activity, n=20, colormap=None, save_path=None):
     fig.update_yaxes(showgrid=True, gridcolor="#EAEAEA", gridwidth=0.5)
 
     if save_path:
-        fig.write_html(save_path)
-
-    fig.show()
+        fig.savefig(save_path, dpi=120, bbox_inches="tight")
+    else:        
+        plt.show()
 
 
 def plot_weekday_polar(weekly_activity, n=20, colormap=None, save_path=None):
@@ -788,9 +787,9 @@ def plot_weekday_polar(weekly_activity, n=20, colormap=None, save_path=None):
             "<extra></extra>"))
 
     if save_path:
-        fig.write_html(save_path)
-
-    fig.show()
+        fig.savefig(save_path, dpi=120, bbox_inches="tight")
+    else:        
+        plt.show()
 
 
 
@@ -818,9 +817,9 @@ def plot_artist_3d(artist_3d, log_scale=True, save_path=None):
     fig.update_traces(marker=dict(size=5, opacity=0.85))
 
     if save_path:
-        fig.write_html(save_path)
-
-    fig.show()
+        fig.savefig(save_path, dpi=120, bbox_inches="tight")
+    else:        
+        plt.show()
 
 
 
@@ -869,9 +868,9 @@ def plot_sunburst_color_showcase(df, color_scales=None, save_path=None):
         margin=dict(t=100, l=20, r=40, b=20), width=1200, height=450 * n_rows)
     
     if save_path:
-        fig.write_html(save_path)
-
-    fig.show()
+        fig.savefig(save_path, dpi=120, bbox_inches="tight")
+    else:        
+        plt.show()
 
 
 def plot_world_map_interactive(artist_map, top_n=15, color_scale="YlOrBr", save_path=None):
@@ -899,9 +898,9 @@ def plot_world_map_interactive(artist_map, top_n=15, color_scale="YlOrBr", save_
     fig.update_layout(coloraxis_colorbar_title="listens (logarithmic scale)")
 
     if save_path:
-        fig.write_html(save_path)
-
-    fig.show()
+        fig.savefig(save_path, dpi=120, bbox_inches="tight")
+    else:        
+        plt.show()
 
 
 
@@ -942,9 +941,9 @@ def plot_artist_evolution_3d(evolution, n=20, colormap=None, save_path=None):
     fig.update_traces(marker=dict(size=3, symbol="circle"))
 
     if save_path:
-        fig.write_html(save_path)
-
-    fig.show()
+        fig.savefig(save_path, dpi=120, bbox_inches="tight")
+    else:        
+        plt.show()
 
 
 
@@ -1017,9 +1016,9 @@ def plot_artist_bubble_animated(evolution, n=20, colormap=None, save_path=None):
             tickvals=tick_values, ticktext=tick_labels))
 
     if save_path:
-        fig.write_html(save_path)
-
-    fig.show()
+        fig.savefig(save_path, dpi=120, bbox_inches="tight")
+    else:        
+        plt.show()
 
 
 
@@ -1054,7 +1053,7 @@ def plot_line_interactive(df, n=20, colormap=None, log_scale=False, save_path=No
         legend_title="Artist (total listens)", legend_traceorder="normal", hovermode="closest", legend=dict(font=dict(size=13)))
 
     if save_path:
-        fig.write_html(save_path)
-
-    fig.show()
+        fig.savefig(save_path, dpi=120, bbox_inches="tight")
+    else:        
+        plt.show()
 
