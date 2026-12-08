@@ -154,6 +154,11 @@ def _get(endpoint, params=None):
                 raise
             time.sleep(5)
 
+        except requests.exceptions.JSONDecodeError:
+            if attempt == 2:
+                raise
+            time.sleep(5)
+
 
 
 
