@@ -3,7 +3,6 @@ Module for palette and visualization settings,
 loading api and plotting functions.
 """
 
-import os
 import pandas as pd
 import requests
 import seaborn as sns
@@ -129,18 +128,31 @@ pio.templates.default = "simple_white+project"
 
 
 #===========data fetching functions====================================================================================
+
 def _get(endpoint, params=None):
     """Request one sitewide stats endpoint and return its payload."""
-    headers = {}
-    token = os.environ.get("LISTENBRAINZ_TOKEN")
-    if token:
-        headers["Authorization"] = f"Token {token}"
-    response = requests.get(f"{BASE_URL}/{endpoint}", params=params, headers=headers, timeout=60)
 
-    response.raise_for_status()
-    if response.status_code == 204:
-        raise RuntimeError(f"No data for {endpoint} (204): stats not calculated")
-    return response.json()["payload"]
+    for attempt in range(3):
+        try:
+            response = requests.get(f"{BASE_URL}/{endpoint}", params=params, timeout=60)
+            response.raise_for_status()
+
+            if response.status_code == 204:
+                raise RuntimeError(f"No data for {endpoint} (204): stats not calculated")
+
+            return response.json()["payload"]
+
+        except (requests.ConnectionError, requests.Timeout):
+            if attempt == 2:
+                raise
+            time.sleep(5)
+
+        except requests.HTTPError as error:
+            if error.response.status_code not in (429, 500, 502, 503, 504):
+                raise
+            if attempt == 2:
+                raise
+            time.sleep(5)
 
 
 
