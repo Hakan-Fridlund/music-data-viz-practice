@@ -72,25 +72,15 @@ For black-and-white printing, and whenever color separation is insufficient, add
 * **Multiple visual identifiers:** When more than eight series are displayed, color should not be the only means of distinguishing categories. Supplementary identifiers such as markers, line styles, patterns, direct labels, or text identifiers should be used where appropriate.
 * **Consistent palette selection:** If the Glasbey 20 palette is used in one chart within a report, the same palette should be used consistently in all other charts in that report. The same variable or category should retain the same color across all visualizations. This establishes a consistent visual standard and makes comparisons and recognition easier.
 * **Background considerations:** Color visibility should always be assessed against the chart background. Colors that work well on white backgrounds may not be equally suitable on darker or colored backgrounds.
-* **Categorical data:** These palettes are intended for categorical data. Sequential or diverging color scales should be used for continuous variables, depending on the type of data and the information being communicated.
-
-
+* **Categorical data:** These palettes are intended for categorical data. Sequential or diverging color scales should be used for continuous variables, depending on the type of data and the information being communicated.  
+  
+    
 # Diverging Color Scales
 
 Diverging color scales are used for continuous data with a meaningful central reference value, such as zero, a mean, or another defined baseline. They are particularly suitable for visualizing positive and negative deviations, differences, and values distributed around a central point.
 
 Unlike categorical palettes, diverging scales use two contrasting color directions that converge toward a neutral midpoint. The midpoint should be visually distinct and correspond to the defined reference value.
 
-### Recommended Color Scales
-
-The following diverging color scales are recommended:
-
-- **RdBu (Red–Blue):** A well-established combination for distinguishing negative and positive values. Brewer (1996) specifically identifies red–blue as a suitable hue pairing for diverging schemes.
-- **BrBG (Brown–Blue-Green):** An alternative that avoids the traditional red–blue combination while providing distinct color directions around a light neutral midpoint.
-- **PuOr (Purple–Orange):** Another alternative with contrasting color directions, suitable when a different visual appearance is preferred.  
-![Comparison of diverging color scales under normal vision, grayscale, and simulated color vision deficiencies](images/diverging.png)
-
-These palettes are recommended as starting points rather than universally optimal solutions. The final choice should depend on the data, intended interpretation, and accessibility requirements.
 
 ### Selection Principles
 
@@ -100,7 +90,21 @@ The following principles should guide the selection and use of diverging color s
 - **Balanced color directions:** Both sides of the midpoint should provide sufficient visual distinction without introducing misleading emphasis.
 - **Perceptual uniformity:** Color transitions should be reasonably consistent in perceived magnitude. Large perceptual differences should not be introduced where the underlying data changes only slightly.
 - **Grayscale reproduction:** Lightness differences should be considered when evaluating grayscale reproduction. However, grayscale alone will not preserve the distinction between positive and negative values. Additional identifiers, labels, or annotations should always be used when direction is important.
-- **Consistent interpretation:** The same reference value, color direction, and scale limits should be maintained across comparable visualizations whenever possible.
+- **Consistent interpretation:** The same reference value, color direction, and scale limits should be maintained across comparable visualizations whenever possible.  
+
+  
+### Recommended Color Scales  
+
+The following diverging color scales are recommended:
+
+- **RdBu (Red–Blue):** A well-established combination for distinguishing negative and positive values. Brewer (1996) specifically identifies red–blue as a suitable hue pairing for diverging schemes.
+- **BrBG (Brown–Blue-Green):** An alternative that avoids the traditional red–blue combination while providing distinct color directions around a light neutral midpoint.
+- **PuOr (Purple–Orange):** Another alternative with contrasting color directions, suitable when a different visual appearance is preferred.  
+
+![Comparison of diverging color scales under normal vision, grayscale, and simulated color vision deficiencies](images/diverging.png)
+
+These palettes are recommended as starting points rather than universally optimal solutions. The final choice should depend on the data, intended interpretation, and accessibility requirements.
+
 
 ### Usage Guidelines
 
@@ -110,11 +114,26 @@ The following principles should guide the selection and use of diverging color s
 - **Color consistency:** The same diverging palette and color direction should be used consistently across comparable visualizations within a report.
 - **Accessibility:** Do not rely exclusively on color to communicate the direction of an effect when the distinction is essential. Supplementary labels, annotations, or other visual identifiers should always be used where appropriate.
 - **Background considerations:** Assess color visibility and contrast against the intended chart background.
+- **Avoid** color combinations that are difficult to distinguish under protanopia, deuteranopia or tritanopia, such as red–green or blue–green.
 
 ### Limitations
 
 - Grayscale conversion can reduce the distinction between the two color directions, particularly when both ends have similar lightness.
 - Consequently, no single diverging palette should be assumed to be universally optimal. Palette selection should be supported by visual inspection and, where appropriate, perceptual and color vision deficiency simulations.
+
+## Sequential Color Scales 
+Sequential color scales are used to represent continuous data that progresses from low to high values. They typically use a gradual transition in color, often from light to dark, to communicate differences in magnitude and make patterns easier to interpret. The choice of color scale should ensure that changes in lightness are consistent and that the colors remain distinguishable across the full range of values.
+
+### Usage Guidelines
+
+- Prefer a light-to-dark color progression on white backgrounds and a dark-to-light progression on dark backgrounds to maintain contrast and readability.
+- Prefer perceptually uniform scientific color maps such as **Cividis** (**Batlow** or **Viridis** for dark backgrounds).
+- For simpler color transitions, use palettes with fewer distinct colors, such as **YlOrBr** or **PuBu**. (**Magma** is a good option for dark backgrounds.)
+- Prefer scales with a clear, monotonic change in lightness to maintain readability and preserve information in grayscale.
+  
+- **Avoid** color scales as: **Jet**, **Rainbow** and **Hot**, as they have poor perceptual uniformity and can create misleading visual patterns.
+- Color Scales as: **Autumn**, **Spring** and **Summer** are also **unsuitable choices** due to their limited or uneven lightness variation.
+
 
 
 ## References

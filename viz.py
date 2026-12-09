@@ -16,11 +16,13 @@ from matplotlib.ticker import FuncFormatter, LogLocator, NullLocator
 from matplotlib.transforms import offset_copy
 from matplotlib.colors import LogNorm, Normalize
 from plotly.subplots import make_subplots
+
 import country_converter as coco
 import country_converter.country_converter as coco_module
 import time
 from pathlib import Path
 import requests
+
 
 
 BASE_URL = "https://api.listenbrainz.org/1/stats/sitewide"
@@ -42,8 +44,11 @@ glasbey_20 = ["#CC0036","#0994D4","#28540C","#600C84","#A20C60","#6660FC","#9050
 # makes the palette cyclic for more than 20 colors, max is now 60
 glasbey_20 = glasbey_20 * 3
 
+
 MARKERS = ["o", "s", "^", "D", "v", "P", "X", "*"]
 DASHES = ["", (4, 1.5), (3, 1.25, 1.5, 1.25)]  # "" = solid line
+
+
 
 PALETTES: dict[str, list[str]] = {'okabe_ito': okabe_ito,
     'okabe_ito_old': okabe_ito_old, 
