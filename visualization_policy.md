@@ -100,6 +100,7 @@ The following diverging color scales are recommended:
 - **RdBu (Red–Blue):** A well-established combination for distinguishing negative and positive values. Brewer (1996) specifically identifies red–blue as a suitable hue pairing for diverging schemes.
 - **BrBG (Brown–Blue-Green):** An alternative that avoids the traditional red–blue combination while providing distinct color directions around a light neutral midpoint.
 - **PuOr (Purple–Orange):** Another alternative with contrasting color directions, suitable when a different visual appearance is preferred.  
+- **Tealrose** A visually distinctive diverging scale with a transition between teal and rose tones, offering a softer and more colorful alternative to traditional diverging palettes.
 
 ![Comparison of diverging color scales under normal vision, grayscale, and simulated color vision deficiencies](images/diverging.png)
 
