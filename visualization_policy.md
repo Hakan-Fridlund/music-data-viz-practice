@@ -74,6 +74,49 @@ For black-and-white printing, and whenever color separation is insufficient, add
 * **Background considerations:** Color visibility should always be assessed against the chart background. Colors that work well on white backgrounds may not be equally suitable on darker or colored backgrounds.
 * **Categorical data:** These palettes are intended for categorical data. Sequential or diverging color scales should be used for continuous variables, depending on the type of data and the information being communicated.
 
+
+# Diverging Color Scales
+
+Diverging color scales are used for continuous data with a meaningful central reference value, such as zero, a mean, or another defined baseline. They are particularly suitable for visualizing positive and negative deviations, differences, and values distributed around a central point.
+
+Unlike categorical palettes, diverging scales use two contrasting color directions that converge toward a neutral midpoint. The midpoint should be visually distinct and correspond to the defined reference value.
+
+### Recommended Color Scales
+
+The following diverging color scales are recommended:
+
+- **RdBu (Red–Blue):** A well-established combination for distinguishing negative and positive values. Brewer (1996) specifically identifies red–blue as a suitable hue pairing for diverging schemes.
+- **BrBG (Brown–Blue-Green):** An alternative that avoids the traditional red–blue combination while providing distinct color directions around a light neutral midpoint.
+- **PuOr (Purple–Orange):** Another alternative with contrasting color directions, suitable when a different visual appearance is preferred.  
+![Comparison of diverging color scales under normal vision, grayscale, and simulated color vision deficiencies](images/diverging.png)
+
+These palettes are recommended as starting points rather than universally optimal solutions. The final choice should depend on the data, intended interpretation, and accessibility requirements.
+
+### Selection Principles
+
+The following principles should guide the selection and use of diverging color scales:
+
+- **Meaningful midpoint:** A diverging scale should only be used when the data has a meaningful central reference value. The midpoint must correspond to that value.
+- **Balanced color directions:** Both sides of the midpoint should provide sufficient visual distinction without introducing misleading emphasis.
+- **Perceptual uniformity:** Color transitions should be reasonably consistent in perceived magnitude. Large perceptual differences should not be introduced where the underlying data changes only slightly.
+- **Grayscale reproduction:** Lightness differences should be considered when evaluating grayscale reproduction. However, grayscale alone will not preserve the distinction between positive and negative values. Additional identifiers, labels, or annotations should always be used when direction is important.
+- **Consistent interpretation:** The same reference value, color direction, and scale limits should be maintained across comparable visualizations whenever possible.
+
+### Usage Guidelines
+
+- **Appropriate data:** Use diverging scales for continuous variables with a meaningful central reference value. Use sequential scales for data that progresses in one direction without a meaningful midpoint.
+- **Centering:** Set the color scale midpoint explicitly to the relevant reference value, rather than automatically assuming that zero is always appropriate.
+- **Symmetry:** When deviations in both directions are equally important, use balanced limits around the midpoint. For asymmetric data, use an explicitly defined normalization that preserves the correct reference point.
+- **Color consistency:** The same diverging palette and color direction should be used consistently across comparable visualizations within a report.
+- **Accessibility:** Do not rely exclusively on color to communicate the direction of an effect when the distinction is essential. Supplementary labels, annotations, or other visual identifiers should always be used where appropriate.
+- **Background considerations:** Assess color visibility and contrast against the intended chart background.
+
+### Limitations
+
+- Grayscale conversion can reduce the distinction between the two color directions, particularly when both ends have similar lightness.
+- Consequently, no single diverging palette should be assumed to be universally optimal. Palette selection should be supported by visual inspection and, where appropriate, perceptual and color vision deficiency simulations.
+
+
 ## References
 
 * Okabe, M., & Ito, K. (2008). *Color Universal Design (CUD): How to Make Figures and Presentations That Are Friendly to Colorblind People*. Original work published in 2002.  
@@ -83,3 +126,6 @@ For black-and-white printing, and whenever color separation is insufficient, add
 * Glasbey, C. A., van der Heijden, G., Toh, V. F. K., & Gray, A. (2007). *Colour displays for categorical images*. Colour Research & Application, 32(4), 304–309.
 **Author manuscript (PDF):** https://strathprints.strath.ac.uk/30312/1/colorpaper_2006.pdf
 * Machado, G. M., Oliveira, M. M., & Fernandes, L. A. F. (2009). *A Physiologically-based Model for Simulation of Color Vision Deficiency*. IEEE Transactions on Visualization and Computer Graphics, 15(6), 1291–1298. **Original paper (PDF):** [https://lume.ufrgs.br/bitstream/handle/10183/27630/000751721.pdf](https://lume.ufrgs.br/bitstream/handle/10183/27630/000751721.pdf)
+* Moreland, K. (2009). *Diverging Color Maps for Scientific Visualization*. Advances in Visual Computing, 5876, 92–103. https://www.kennethmoreland.com/color-maps/ColorMapsExpanded.pdf
+* Crameri, F., Shephard, G. E., & Heron, P. J. (2020). *The misuse of colour in science communication*. Nature Communications, 11, 5444. https://doi.org/10.1038/s41467-020-19160-7
+* Brewer, C. A. (1996). *Guidelines for Selecting Colors for Diverging Schemes on Maps*. The Cartographic Journal, 33(2), 79–86. https://doi.org/10.1179/caj.1996.33.2.79
