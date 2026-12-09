@@ -32,7 +32,7 @@ def main():
 
     viz.plot_artist_sunburst(artist_activity, color_scale="YlOrBr", save_path=CHARTS_DIR / "artist_sunburst.html")
 
-    color_scales = ["PuBu", "Algae", "Tealrose", "Cividis", "Magma", "Turbid", "GnBu", "Sunset", "Ice"]
+    color_scales = ["PuBu", "Algae", "Tealrose", "Sunset", "GnBu","Turbid", "Magma", "Cividis", "Ice"]
 
     viz.plot_sunburst_color_showcase(artist_activity, color_scales=color_scales, save_path=CHARTS_DIR / "sunburst_color_showcase.html")
 
