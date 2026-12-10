@@ -16,6 +16,10 @@ from matplotlib.ticker import FuncFormatter, LogLocator, NullLocator
 from matplotlib.transforms import offset_copy
 from matplotlib.colors import LogNorm, Normalize
 from plotly.subplots import make_subplots
+from cmcrameri import cm
+from matplotlib.colors import to_hex
+from matplotlib.colors import ListedColormap
+from cmap import Colormap
 
 import country_converter as coco
 import country_converter.country_converter as coco_module
@@ -44,15 +48,24 @@ glasbey_20 = ["#CC0036","#0994D4","#28540C","#600C84","#A20C60","#6660FC","#9050
 # makes the palette cyclic for more than 20 colors, max is now 60
 glasbey_20 = glasbey_20 * 3
 
+# Scientific Colour Maps - Batlow. and the same for plotly.
+batlow = [to_hex(cm.batlow(i / 255)) for i in range(256)]
+batlow_r = [to_hex(cm.batlow_r(i / 255)) for i in range(256)]
+batlow_plotly = Colormap("crameri:batlow").to_plotly()
+batlow_r_plotly = Colormap("crameri:batlow_r").to_plotly()
+
 
 MARKERS = ["o", "s", "^", "D", "v", "P", "X", "*"]
 DASHES = ["", (4, 1.5), (3, 1.25, 1.5, 1.25)]  # "" = solid line
 
 
-
 PALETTES: dict[str, list[str]] = {'okabe_ito': okabe_ito,
-    'okabe_ito_old': okabe_ito_old, 
-    'glasbey_20': glasbey_20,}
+    'okabe_ito_old': okabe_ito_old,
+    'glasbey_20': glasbey_20,
+    'batlow': batlow,
+    'batlow_r': batlow_r,}
+
+PLOTLY_COLOR_SCALES = {'batlow': batlow_plotly, 'batlow_r': batlow_r_plotly,}
 
 # To set histogram figsizes, recommended on histplots for better bellshapes
 HIST_FIGSIZE = (6.5, 5.5)
@@ -847,6 +860,9 @@ def plot_artist_3d(artist_3d, log_scale=True, save_path=None):
 
 
 
+
+
+
 def plot_sunburst_color_showcase(df, color_scales=None, save_path=None):
     """Compare multiple continuous color scales using identical Sunburst charts."""
 
@@ -857,42 +873,126 @@ def plot_sunburst_color_showcase(df, color_scales=None, save_path=None):
     n_cols = 3
     n_rows = (n + n_cols - 1) // n_cols
 
-    fig = make_subplots(rows=n_rows, cols=n_cols,
+    dark_bg = "#172B45"
+    light_text = "#EAEFF5"
+
+    x_positions = {1: 0.30, 2: 0.66, 3: 1.00}
+
+    fig = make_subplots(
+        rows=n_rows, cols=n_cols,
         specs=[[{"type": "domain"}] * n_cols for _ in range(n_rows)],
-        subplot_titles=color_scales, vertical_spacing=0.08, horizontal_spacing=0.08)
+        subplot_titles=color_scales,
+        vertical_spacing=0.08,
+        horizontal_spacing=0.08
+    )
 
     for i, color_scale in enumerate(color_scales):
         row = i // n_cols + 1
         col = i % n_cols + 1
+        dark = i >= 6
 
-        sunburst = px.sunburst(df, path=["artist", "album"],values="listen_count",
-                               color="listen_count", color_continuous_scale=color_scale)
+        plotly_scale = PLOTLY_COLOR_SCALES.get(color_scale.lower(), color_scale)
+        colorbar_text_color = light_text if dark else "#000000"
+
+        sunburst = px.sunburst(
+            df,
+            path=["artist", "album"],
+            values="listen_count",
+            color="listen_count",
+            color_continuous_scale=plotly_scale
+        )
 
         trace = sunburst.data[0]
         trace.marker.colorscale = sunburst.layout.coloraxis.colorscale
         trace.marker.coloraxis = None
         trace.marker.showscale = True
 
-        trace.marker.colorbar = dict(title=dict(text="Listens", font=dict(size=9)),
-            thickness=8, len=0.22, x=col / n_cols - 0.015, y=1 - (row - 0.5) / n_rows,
-            tickfont=dict(size=8))
+        trace.marker.colorbar = dict(
+            title=dict(
+                text="Listens",
+                font=dict(size=9, color=colorbar_text_color)
+            ),
+            thickness=8,
+            len=0.22,
+            x=x_positions[col],
+            xanchor="left" if col == 3 else "center",
+            y=1 - (row - 0.5) / n_rows,
+            tickfont=dict(size=8, color=colorbar_text_color)
+        )
 
         trace.textinfo = "label"
+
         trace.hovertemplate = (
             "<b>%{label}</b><br>"
             "Listens: %{value:,}"
-            "<extra></extra>")
+            "<extra></extra>"
+        )
 
         fig.add_trace(trace, row=row, col=col)
 
-    fig.update_layout(template="simple_white", font=dict(family="DejaVu Sans", size=10),
-        title=dict( text="<b>Sunburst Color Scheme Comparison</b>", x=0.5, font=dict(family="DejaVu Sans", size=16)),
-        margin=dict(t=100, l=20, r=40, b=20), width=1200, height=450 * n_rows)
-    
+        if dark:
+            fig.add_shape(
+                type="rect",
+                xref="paper",
+                yref="paper",
+                x0=-0.02 if col == 1 else (col - 1) / n_cols,
+                x1=1.15 if col == 3 else col / n_cols,
+                y0=-0.05 if row == n_rows else 1 - row / n_rows,
+                y1=1 - (row - 1) / n_rows,
+                fillcolor=dark_bg,
+                opacity=1,
+                line=dict(width=0),
+                layer="below"
+            )
+        else:
+            fig.add_shape(
+                type="rect",
+                xref="paper",
+                yref="paper",
+                x0=(col - 1) / n_cols,
+                x1=col / n_cols,
+                y0=1 - row / n_rows,
+                y1=1 - (row - 1) / n_rows,
+                fillcolor="#FFFFFF",
+                opacity=1,
+                line=dict(width=0),
+                layer="below"
+            )
+
+    for i, annotation in enumerate(fig.layout.annotations):
+        if i >= 6:
+            annotation.font.color = light_text
+
+    fig.update_layout(
+        template="simple_white",
+        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="#FFFFFF",
+        font=dict(
+            family="DejaVu Sans",
+            size=10,
+            color="#000000"
+        ),
+        title=dict(
+            text="<b>Sunburst Color Scheme Comparison</b>",
+            x=0.5,
+            font=dict(
+                family="DejaVu Sans",
+                size=16,
+                color="#000000"
+            )
+        ),
+        margin=dict(t=100, l=20, r=150, b=20),
+        width=1200,
+        height=450 * n_rows
+    )
+
     if save_path:
         fig.write_html(save_path)
     else:
         fig.show()
+
+
+
 
 
 def plot_world_map_interactive(artist_map, top_n=15, color_scale="YlOrBr", save_path=None):
