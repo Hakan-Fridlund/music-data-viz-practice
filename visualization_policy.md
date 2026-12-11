@@ -128,8 +128,8 @@ Sequential color scales are used to represent continuous data that progresses fr
 ### Usage Guidelines
 
 - Prefer a light-to-dark color progression on white backgrounds and a dark-to-light progression on dark backgrounds to maintain contrast and readability.
-- Prefer perceptually uniform scientific color maps such as **Cividis** (**Batlow** or **Viridis** for dark backgrounds).
-- For simpler color transitions, use palettes with fewer distinct colors, such as **YlOrBr** or **PuBu**. (**Magma** is a good option for dark backgrounds.)
+- Prefer perceptually uniform scientific color maps such as **Cividis_r**, batlow_r or Viridis_r (**batlow**, **Viridis**, **Cividis** or **Magma** for dark backgrounds).
+- For simpler color transitions, use palettes with fewer distinct colors, such as **YlOrBr**, **PuBu**, **Peach** or **Algae** (for dark backgrounds most scales has a reverse _r version).
 - Prefer scales with a clear, monotonic change in lightness to maintain readability and preserve information in grayscale.
   
 - **Avoid** color scales as: **Jet**, **Rainbow** and **Hot**, as they have poor perceptual uniformity and can create misleading visual patterns.
