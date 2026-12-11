@@ -135,7 +135,7 @@ Sequential color scales are used to represent continuous data that progresses fr
 - **Avoid** color scales as: **Jet**, **Rainbow** and **Hot**, as they have poor perceptual uniformity and can create misleading visual patterns.
 - Color Scales as: **Autumn**, **Spring** and **Summer** are also **unsuitable choices** due to their limited or uneven lightness variation.
 
-
+![Comparison of sequential color scales under normal vision, grayscale, and simulated color vision deficiencies](images/sequential.png)
 
 ## References
 
