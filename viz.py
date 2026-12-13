@@ -573,6 +573,9 @@ def plot_world_map(artist_map, top_n=10, cmap="YlOrBr", log_scale=True, save_pat
     world = _fetch_world()
     world = world[world["ADMIN"] != "Antarctica"]
 
+    if isinstance(cmap, str) and cmap in PALETTES:
+        cmap = ListedColormap(PALETTES[cmap])
+
     world = world.merge(artist_map,
                 left_on="ADM0_A3",
                 right_on="country",
@@ -630,7 +633,7 @@ def plot_world_map(artist_map, top_n=10, cmap="YlOrBr", log_scale=True, save_pat
 
     if save_path:
         fig.savefig(save_path, dpi=120, bbox_inches="tight")
-    else:        
+    else:
         plt.show()
 
 #=================== interactive plotting functions / Plotly =================================================
