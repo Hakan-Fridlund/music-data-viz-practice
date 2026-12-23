@@ -443,6 +443,7 @@ def plot_line(daily, n=10, palette=None, log=False, cumulative=False, height=9, 
 
     x_last = df["time_unit"].max()
     ax.set_xlim(df["time_unit"].min(), x_last)
+    ax.set_xticks(range(int(df["time_unit"].min()), int(x_last) + 1))
     ax.set_xlabel("Day of month")
 
     kind = "cumulative" if cumulative else "daily"
@@ -463,7 +464,8 @@ def plot_line(daily, n=10, palette=None, log=False, cumulative=False, height=9, 
     fig.subplots_adjust(right=0.74)
     fig.canvas.draw()
 
-    last = df[df["time_unit"] == x_last].set_index("artist_mbid")["listen_count"]
+    last = df.sort_values("time_unit").groupby("artist_mbid").tail(1)
+    last = last.set_index("artist_mbid")["listen_count"]
     names = df.drop_duplicates("artist_mbid").set_index("artist_mbid")["artist_name"]
 
     y_pix = ax.transData.transform([(x_last, last[mbid]) for mbid in top])[:, 1]
