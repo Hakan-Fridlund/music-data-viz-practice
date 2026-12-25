@@ -16,6 +16,10 @@ from matplotlib.ticker import FuncFormatter, LogLocator, NullLocator
 from matplotlib.transforms import offset_copy
 from matplotlib.colors import LogNorm, Normalize
 from plotly.subplots import make_subplots
+from cmcrameri import cm
+from matplotlib.colors import to_hex
+from matplotlib.colors import ListedColormap
+from cmap import Colormap
 
 import country_converter as coco
 import country_converter.country_converter as coco_module
