@@ -66,7 +66,8 @@ DASHES = ["", (4, 1.5), (3, 1.25, 1.5, 1.25)]  # "" = solid line
 
 
 PALETTES: dict[str, list[str]] = {'okabe_ito': okabe_ito,
-    'okabe_ito_old': okabe_ito_old,
+    'okabe_ito_dark': okabe_ito_dark,
+    'glasbey_dark': glasbey_dark,
     'glasbey_20': glasbey_20,
     'batlow': batlow,
     'batlow_r': batlow_r,}
