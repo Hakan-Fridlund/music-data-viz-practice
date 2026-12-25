@@ -28,31 +28,46 @@ import requests
 BASE_URL = "https://api.listenbrainz.org/1/stats/sitewide"
 
 
+# custom okabe_ito optimized for tritanopi, best overall for white background
+okabe_ito = ['#009E73','#E69F00','#0072B2','#CC79A7',
+                       '#56B4E9','#D55E00','#F0E442','#000000']
 
-# custom okabe_ito optimized for tritanopi, best overall
-okabe_ito = ['#009E73','#E69F00','#0072B2','#CC79A7'
-                       ,'#56B4E9','#D55E00','#F0E442','#000000']
+# custom order for okabe_ito palette for dark background
+okabe_ito_dark = ['#56B4E9','#F0E442','#CC79A7','#D55E00',
+                    '#0072B2', '#E69F00', '#009E73','#FFFFFF']
 
-# old custom order for my okabe_ito palette (for white background) optimized order for greyscale
-okabe_ito_old = ['#0072B2','#E69F00','#009E73','#56B4E9','#D55E00','#CC79A7','#F0E442','#000000']
-
-#custom ordered glasbey for 20 colors. optimized for white background, greyscale and color blindness
+# custom ordered glasbey for 20 colors. optimized for white background, greyscale and color blindness
 glasbey_20 = ["#CC0036","#0994D4","#28540C","#600C84","#A20C60","#6660FC","#905038","#049084",
               "#D86C3C", "#0000EA","#9678C0","#593500","#F6548A","#08008A","#978700","#006A9C",
               "#843C84","#D08404","#781E36","#0A8640",]
 
+# custom ordered glasbey for 20 colors. optimized for dark background, greyscale and color blindness
+glasbey_dark = ['#0076FF', '#C4F5C7', '#D8764E', '#9DB1EB', '#E8027B','#D8D8D8', '#76624E', '#FD87AE',
+                '#EAFD0B', '#768989','#6C05FB', '#4AB5A6', '#9D7600', '#F9D3FF', '#19746D','#76C400',
+                '#9377A5', '#99AC7F', '#A1199A', '#ECC270',']
+
 # makes the palette cyclic for more than 20 colors, max is now 60
 glasbey_20 = glasbey_20 * 3
+glasbey_dark = glasbey_dark * 3
+
+# Scientific Colour Maps - Batlow. and the same for plotly.
+batlow = [to_hex(cm.batlow(i / 255)) for i in range(256)]
+batlow_r = [to_hex(cm.batlow_r(i / 255)) for i in range(256)]
+batlow_plotly = Colormap("crameri:batlow").to_plotly()
+batlow_r_plotly = Colormap("crameri:batlow_r").to_plotly()
 
 
 MARKERS = ["o", "s", "^", "D", "v", "P", "X", "*"]
 DASHES = ["", (4, 1.5), (3, 1.25, 1.5, 1.25)]  # "" = solid line
 
 
-
 PALETTES: dict[str, list[str]] = {'okabe_ito': okabe_ito,
-    'okabe_ito_old': okabe_ito_old, 
-    'glasbey_20': glasbey_20,}
+    'okabe_ito_old': okabe_ito_old,
+    'glasbey_20': glasbey_20,
+    'batlow': batlow,
+    'batlow_r': batlow_r,}
+
+PLOTLY_COLOR_SCALES = {'batlow': batlow_plotly, 'batlow_r': batlow_r_plotly,}
 
 # To set histogram figsizes, recommended on histplots for better bellshapes
 HIST_FIGSIZE = (6.5, 5.5)
