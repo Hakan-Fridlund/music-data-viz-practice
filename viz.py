@@ -44,7 +44,7 @@ glasbey_20 = ["#CC0036","#0994D4","#28540C","#600C84","#A20C60","#6660FC","#9050
 # custom ordered glasbey for 20 colors. optimized for dark background, greyscale and color blindness
 glasbey_dark = ['#0076FF', '#C4F5C7', '#D8764E', '#9DB1EB', '#E8027B','#D8D8D8', '#76624E', '#FD87AE',
                 '#EAFD0B', '#768989','#6C05FB', '#4AB5A6', '#9D7600', '#F9D3FF', '#19746D','#76C400',
-                '#9377A5', '#99AC7F', '#A1199A', '#ECC270',']
+                '#9377A5', '#99AC7F', '#A1199A', '#ECC270',]
 
 # makes the palette cyclic for more than 20 colors, max is now 60
 glasbey_20 = glasbey_20 * 3
