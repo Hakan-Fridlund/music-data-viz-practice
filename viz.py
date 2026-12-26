@@ -43,12 +43,12 @@ okabe_ito_dark = ['#56B4E9','#F0E442','#CC79A7','#D55E00',
 # custom ordered glasbey for 20 colors. optimized for white background, greyscale and color blindness
 glasbey_20 = ["#CC0036","#0994D4","#28540C","#600C84","#A20C60","#6660FC","#905038","#049084",
               "#D86C3C", "#0000EA","#9678C0","#593500","#F6548A","#08008A","#978700","#006A9C",
-              "#843C84","#D08404","#781E36","#0A8640",]
+              "#843C84","#D08404","#781E36","#0A8640"]
 
 # custom ordered glasbey for 20 colors. optimized for dark background, greyscale and color blindness
 glasbey_dark = ['#0076FF', '#C4F5C7', '#D8764E', '#9DB1EB', '#E8027B','#D8D8D8', '#76624E', '#FD87AE',
                 '#EAFD0B', '#768989','#6C05FB', '#4AB5A6', '#9D7600', '#F9D3FF', '#19746D','#76C400',
-                '#9377A5', '#99AC7F', '#A1199A', '#ECC270',]
+                '#9377A5', '#99AC7F', '#A1199A', '#ECC270']
 
 # makes the palette cyclic for more than 20 colors, max is now 60
 glasbey_20 = glasbey_20 * 3
@@ -675,9 +675,9 @@ def plot_artist_treemap(df, color_scale="YlOrBr", save_path=None):
     fig.update_layout(width=1200, height=750)
 
     if save_path:
-        fig.write_html(save_path)
+        fig.write_html(save_path, config={"displaylogo": False})
     else:
-        fig.show()
+        fig.show(config={"displaylogo": False})
 
 
 
@@ -700,9 +700,9 @@ def plot_artist_sunburst(df, color_scale="YlOrBr", save_path=None):
     fig.update_coloraxes(colorbar=dict(title="Listen count", thickness=15, len=0.75))
 
     if save_path:
-        fig.write_html(save_path)
+        fig.write_html(save_path, config={"displaylogo": False})
     else:
-        fig.show()
+        fig.show(config={"displaylogo": False})
 
 
 
@@ -744,9 +744,9 @@ def plot_artist_sankey(df, colormap=glasbey_20, save_path=None):
         font=dict(family="DejaVu Sans", size=11), width=1200, height=750, margin=dict(t=70, l=10, r=10, b=10))
 
     if save_path:
-        fig.write_html(save_path)
+        fig.write_html(save_path, config={"displaylogo": False})
     else:
-        fig.show()
+        fig.show(config={"displaylogo": False})
 
 
 
@@ -780,9 +780,9 @@ def plot_artist_bubble(artist_activity, n=20, colormap=None, save_path=None):
     fig.update_yaxes(showgrid=True, gridcolor="#EAEAEA", gridwidth=0.5)
 
     if save_path:
-        fig.write_html(save_path)
+        fig.write_html(save_path, config={"displaylogo": False})
     else:
-        fig.show()
+        fig.show(config={"displaylogo": False})
 
 
 def plot_weekday_polar(weekly_activity, n=20, colormap=None, save_path=None):
@@ -831,9 +831,9 @@ def plot_weekday_polar(weekly_activity, n=20, colormap=None, save_path=None):
             "<extra></extra>"))
 
     if save_path:
-        fig.write_html(save_path)
+        fig.write_html(save_path, config={"displaylogo": False})
     else:
-        fig.show()
+        fig.show(config={"displaylogo": False})
 
 
 
@@ -861,9 +861,9 @@ def plot_artist_3d(artist_3d, log_scale=True, save_path=None):
     fig.update_traces(marker=dict(size=5, opacity=0.85))
 
     if save_path:
-        fig.write_html(save_path)
+        fig.write_html(save_path, config={"displaylogo": False})
     else:
-        fig.show()
+        fig.show(config={"displaylogo": False})
 
 
 
@@ -912,9 +912,9 @@ def plot_sunburst_color_showcase(df, color_scales=None, save_path=None):
         margin=dict(t=100, l=20, r=40, b=20), width=1200, height=450 * n_rows)
     
     if save_path:
-        fig.write_html(save_path)
+        fig.write_html(save_path, config={"displaylogo": False})
     else:
-        fig.show()
+        fig.show(config={"displaylogo": False})
 
 
 def plot_world_map_interactive(artist_map, top_n=15, color_scale="YlOrBr", save_path=None):
@@ -942,9 +942,9 @@ def plot_world_map_interactive(artist_map, top_n=15, color_scale="YlOrBr", save_
     fig.update_layout(coloraxis_colorbar_title="listens (logarithmic scale)")
 
     if save_path:
-        fig.write_html(save_path)
+        fig.write_html(save_path, config={"displaylogo": False})
     else:
-        fig.show()
+        fig.show(config={"displaylogo": False})
 
 
 
@@ -985,9 +985,9 @@ def plot_artist_evolution_3d(evolution, n=20, colormap=None, save_path=None):
     fig.update_traces(marker=dict(size=3, symbol="circle"))
 
     if save_path:
-        fig.write_html(save_path)
+        fig.write_html(save_path, config={"displaylogo": False})
     else:
-        fig.show()
+        fig.show(config={"displaylogo": False})
 
 
 
@@ -1060,9 +1060,9 @@ def plot_artist_bubble_animated(evolution, n=20, colormap=None, save_path=None):
             tickvals=tick_values, ticktext=tick_labels))
 
     if save_path:
-        fig.write_html(save_path)
+        fig.write_html(save_path, config={"displaylogo": False})
     else:
-        fig.show()
+        fig.show(config={"displaylogo": False})
 
 
 
@@ -1097,7 +1097,7 @@ def plot_line_interactive(df, n=20, colormap=None, log_scale=False, save_path=No
         legend_title="Artist (total listens)", legend_traceorder="normal", hovermode="closest", legend=dict(font=dict(size=13)))
 
     if save_path:
-        fig.write_html(save_path)
+        fig.write_html(save_path, config={"displaylogo": False})
     else:
-        fig.show()
+        fig.show(config={"displaylogo": False})
 
